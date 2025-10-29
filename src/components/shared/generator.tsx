@@ -1,35 +1,41 @@
 "use client"
 
-import { Loader2Icon } from "lucide-react"
 import * as React from "react"
+import { Loader2Icon } from "lucide-react"
 
+import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Slider } from "@/components/ui/slider"
 import { Banner } from "@/components/banner"
 import { ColorPicker } from "@/components/color-picker"
 import { CustomImage } from "@/components/custom-image"
 import { FontsSelection } from "@/components/fonts-selection"
 import { Installation } from "@/components/installation"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
-import {
-          Form,
-          FormControl,
-          FormField,
-          FormItem,
-          FormLabel,
-          FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import {
-          Select,
-          SelectContent,
-          SelectItem,
-          SelectTrigger,
-          SelectValue,
-} from "@/components/ui/select"
-import { Slider } from "@/components/ui/slider"
-import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
 
 export function Generator() {
   const [wantToAddSiteName, setWantToAddSiteName] = React.useState(false)
@@ -107,13 +113,14 @@ export function Generator() {
               <CardTitle className="text-xl font-bold md:text-2xl">
                 Generate From Text
               </CardTitle>
+              <CardDescription className="text-sm">
+                Generate a favicon from text by selecting the text, fonts, and
+                colors.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <Form {...form}>
-                <form
-                  onSubmit={handleSubmit}
-                  className="space-y-8"
-                >
+                <form onSubmit={handleSubmit} className="space-y-8">
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                     <FormField
                       control={form.control}

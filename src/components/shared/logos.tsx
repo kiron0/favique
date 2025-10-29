@@ -16,7 +16,7 @@ import { CustomImage } from "@/components/custom-image"
 import { FontsSelection } from "@/components/fonts-selection"
 import { notifyError } from "@/components/toast"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
           Form,
           FormControl,
@@ -301,8 +301,11 @@ export function Logos() {
           <Card className="w-full border-none">
             <CardHeader>
               <CardTitle className="text-xl font-bold md:text-2xl">
-                Logo Settings
+                Logo Generator
               </CardTitle>
+              <CardDescription className="text-sm">
+                Fill in the settings below to generate a logo. Download your logo in a variety of layouts and formats.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <Form {...form}>

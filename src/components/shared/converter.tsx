@@ -9,7 +9,13 @@ import { CustomImage } from "@/components/custom-image"
 import { Installation } from "@/components/installation"
 import { notifyError } from "@/components/toast"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+          Card,
+          CardContent,
+          CardDescription,
+          CardHeader,
+          CardTitle,
+} from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -140,12 +146,15 @@ export function Converter() {
         description="Quickly generate your favicon from an image by uploading your image below. Download your favicon in the most up to date formats."
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
-        <div className="mx-3 max-w-2xl flex-col space-y-8 xl:mx-0">
+        <div className="mx-3 xl:mx-0">
           <Card className="w-full border-none">
             <CardHeader>
               <CardTitle className="text-xl font-bold md:text-2xl">
                 Converter
               </CardTitle>
+              <CardDescription className="text-sm">
+                Upload an image to convert it to a favicon pack.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div

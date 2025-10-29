@@ -46,7 +46,7 @@ const menuItems: MenuItem[] = [
   {
     name: "Colors",
     path: "/colors",
-    img: "/og.png",
+    img: "/assets/colors.jpg",
     description:
       "Convert colors between HEX, RGB, HSL, and OKLCH formats quickly and easily.",
   },

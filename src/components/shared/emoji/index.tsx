@@ -1,28 +1,28 @@
 "use client"
 
-import * as React from "react"
 import { Emoji as EmojiProps } from "emojibase"
 import emojis from "emojibase-data/en/data.json"
 import data from "emojibase-data/en/messages.json"
+import * as React from "react"
 
+import { Banner } from "@/components/banner"
+import { Installation } from "@/components/installation"
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+          Dialog,
+          DialogContent,
+          DialogDescription,
+          DialogHeader,
+          DialogTitle,
+          DialogTrigger,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+          Select,
+          SelectContent,
+          SelectItem,
+          SelectTrigger,
+          SelectValue,
 } from "@/components/ui/select"
-import { Banner } from "@/components/banner"
-import { Installation } from "@/components/installation"
 
 import { EmojiCard } from "./emoji-card"
 import { EmojiFavicon } from "./emoji-favicon"
@@ -61,7 +61,7 @@ export function Emoji() {
             <h2 className="text-xl leading-none font-bold md:text-2xl">
               Emoji Favicons
             </h2>
-            <p className="text-muted-foreground text-sm md:text-base">
+            <p className="text-muted-foreground text-sm">
               The emoji graphics are from the open source project{" "}
               <a
                 href="https://twemoji.twitter.com/"

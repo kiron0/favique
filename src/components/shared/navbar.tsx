@@ -1,23 +1,23 @@
 "use client"
 
+import * as React from "react"
+import { usePathname } from "next/navigation"
 import { siteConfig } from "@/config"
 import { MenuItem, menuItems } from "@/utils"
 import { MenuIcon } from "lucide-react"
-import { usePathname } from "next/navigation"
 import { useRouter } from "nextjs-toploader/app"
-import * as React from "react"
 
-import { Logo } from "@/components/logo"
-import { ToggleTheme } from "@/components/toggle-theme"
+import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
-          Sheet,
-          SheetContent,
-          SheetHeader,
-          SheetTitle,
-          SheetTrigger,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
 } from "@/components/ui/sheet"
-import { cn } from "@/lib/utils"
+import { Logo } from "@/components/logo"
+import { ToggleTheme } from "@/components/toggle-theme"
 
 export function Navbar() {
   const [open, setOpen] = React.useState(false)

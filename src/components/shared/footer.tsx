@@ -1,16 +1,18 @@
 "use client"
 
-import * as React from "react"
-import Link from "next/link"
 import { siteConfig } from "@/config"
+import Link from "next/link"
+import * as React from "react"
 
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Logo } from "@/components/logo"
 import { notifyError, notifySuccess } from "@/components/toast"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Loader2Icon } from "lucide-react"
 
 export function Footer() {
   const [email, setEmail] = React.useState<string>("")
+  const [isSubmitting, setIsSubmitting] = React.useState<boolean>(false)
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -30,12 +32,16 @@ export function Footer() {
       })
     }
 
-    notifySuccess({
-      title: "Subscribed",
-      description: `You have successfully subscribed with ${email}`,
-    })
+    setIsSubmitting(true)
 
-    setEmail("")
+    setTimeout(() => {
+      notifySuccess({
+        title: "Subscribed",
+        description: `You have successfully subscribed with ${email}`,
+      })
+      setEmail("")
+      setIsSubmitting(false)
+    }, 2000)
   }
 
   return (
@@ -64,8 +70,15 @@ export function Footer() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <Button type="submit" disabled={!email}>
-              Subscribe
+            <Button type="submit" disabled={!email || isSubmitting}>
+              {isSubmitting ? (
+                <>
+                <Loader2Icon className="h-4 w-4 animate-spin" />
+                Subscribing...
+                </>
+              ) : (
+                "Subscribe"
+              )}
             </Button>
           </form>
         </div>

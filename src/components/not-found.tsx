@@ -1,7 +1,7 @@
 "use client"
 
-import { ChevronLeftIcon } from "lucide-react"
 import Link from "next/link"
+import { ChevronLeftIcon } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
 
