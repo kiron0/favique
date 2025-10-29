@@ -1,35 +1,35 @@
 "use client"
 
+import { Loader2Icon } from "lucide-react"
 import * as React from "react"
-import { Loader2 } from "lucide-react"
 
-import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Slider } from "@/components/ui/slider"
 import { Banner } from "@/components/banner"
 import { ColorPicker } from "@/components/color-picker"
 import { CustomImage } from "@/components/custom-image"
 import { FontsSelection } from "@/components/fonts-selection"
 import { Installation } from "@/components/installation"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Checkbox } from "@/components/ui/checkbox"
+import {
+          Form,
+          FormControl,
+          FormField,
+          FormItem,
+          FormLabel,
+          FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+          Select,
+          SelectContent,
+          SelectItem,
+          SelectTrigger,
+          SelectValue,
+} from "@/components/ui/select"
+import { Slider } from "@/components/ui/slider"
+import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
 
 export function Generator() {
   const [wantToAddSiteName, setWantToAddSiteName] = React.useState(false)
@@ -41,6 +41,13 @@ export function Generator() {
 
   const { img, loading, form, fontVariants, generateFaviconPack } =
     useFaviconGenerator(canvasRef)
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (canvasRef.current) {
+      generateFaviconPack(canvasRef.current)
+    }
+  }
 
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
@@ -84,7 +91,7 @@ export function Generator() {
               >
                 {loading ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2Icon className="h-4 w-4 animate-spin" />
                     Downloading...
                   </>
                 ) : (
@@ -104,9 +111,7 @@ export function Generator() {
             <CardContent className="space-y-4">
               <Form {...form}>
                 <form
-                  onSubmit={form.handleSubmit(() =>
-                    generateFaviconPack(canvasRef.current)
-                  )}
+                  onSubmit={handleSubmit}
                   className="space-y-8"
                 >
                   <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

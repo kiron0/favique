@@ -1,20 +1,20 @@
 "use client"
 
-import * as React from "react"
 import { MAX_FILE_SIZE } from "@/utils"
-import { Loader2, X } from "lucide-react"
+import { Loader2Icon, XIcon } from "lucide-react"
+import * as React from "react"
 
-import { cn } from "@/lib/utils"
-import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
+import { Banner } from "@/components/banner"
+import { CustomImage } from "@/components/custom-image"
+import { Installation } from "@/components/installation"
+import { notifyError } from "@/components/toast"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Banner } from "@/components/banner"
-import { CustomImage } from "@/components/custom-image"
-import { Installation } from "@/components/installation"
-import { notifyError } from "@/components/toast"
+import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
+import { cn } from "@/lib/utils"
 
 interface TState {
   file: File | null
@@ -188,7 +188,7 @@ export function Converter() {
                       }
                       className="absolute top-2 right-2 h-8 w-8 rounded-full p-0"
                     >
-                      <X className="size-4" />
+                      <XIcon className="size-4" />
                     </Button>
                   </div>
                 ) : (
@@ -283,7 +283,7 @@ export function Converter() {
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2Icon className="h-4 w-4 animate-spin" />
                       Generating...
                     </>
                   ) : (

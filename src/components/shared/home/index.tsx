@@ -44,6 +44,13 @@ const menuItems: MenuItem[] = [
       "Don't have a logo or image for your website and want to generate a favicon from scratch then use this tool to generate your favicon.",
   },
   {
+    name: "Colors",
+    path: "/colors",
+    img: "/og.png",
+    description:
+      "Convert colors between HEX, RGB, HSL, and OKLCH formats quickly and easily.",
+  },
+  {
     name: "Tutorials",
     path: "/tutorials",
     img: "/assets/tutorials.png",

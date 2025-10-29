@@ -1,7 +1,7 @@
 "use client"
 
+import { ChevronLeftIcon } from "lucide-react"
 import Link from "next/link"
-import { MoveLeft } from "lucide-react"
 
 import { buttonVariants } from "@/components/ui/button"
 
@@ -16,7 +16,7 @@ export function NotFound() {
         </p>
       </div>
       <Link href="/" className={buttonVariants()}>
-        <MoveLeft className="h-4 w-4" />
+        <ChevronLeftIcon className="h-4 w-4" />
         Back to Home
       </Link>
     </div>

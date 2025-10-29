@@ -2,8 +2,8 @@
 
 import { CheckIcon, ClipboardIcon } from "lucide-react"
 
-import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 import { Button } from "@/components/ui/button"
+import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard"
 
 interface CopyButtonProps {
   content: string

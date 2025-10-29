@@ -1,23 +1,23 @@
 "use client"
 
-import * as React from "react"
-import { usePathname } from "next/navigation"
 import { siteConfig } from "@/config"
 import { MenuItem, menuItems } from "@/utils"
-import { Menu } from "lucide-react"
+import { MenuIcon } from "lucide-react"
+import { usePathname } from "next/navigation"
 import { useRouter } from "nextjs-toploader/app"
+import * as React from "react"
 
-import { cn } from "@/lib/utils"
-import { Button, buttonVariants } from "@/components/ui/button"
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet"
 import { Logo } from "@/components/logo"
 import { ToggleTheme } from "@/components/toggle-theme"
+import { Button, buttonVariants } from "@/components/ui/button"
+import {
+          Sheet,
+          SheetContent,
+          SheetHeader,
+          SheetTitle,
+          SheetTrigger,
+} from "@/components/ui/sheet"
+import { cn } from "@/lib/utils"
 
 export function Navbar() {
   const [open, setOpen] = React.useState(false)
@@ -70,7 +70,7 @@ export function Navbar() {
               <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
                   <Button variant="outline" size="sm">
-                    <Menu className="size-4" />
+                    <MenuIcon className="size-4" />
                   </Button>
                 </SheetTrigger>
                 <SheetContent className="z-[99] w-11/12 overflow-y-auto">

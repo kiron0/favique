@@ -1,40 +1,40 @@
 "use client"
 
-import * as React from "react"
 import { siteConfig } from "@/config"
 import { calculateSizes, drawRoundedRect, loadFonts } from "@/utils"
 import CanvasToSVG from "@/utils/canvas-to-svg"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { saveAs } from "file-saver"
 import JSZip from "jszip"
-import { Loader2, Shuffle } from "lucide-react"
+import { Loader2Icon, ShuffleIcon } from "lucide-react"
+import * as React from "react"
 import { useForm, UseFormReturn } from "react-hook-form"
 
-import { logoFormSchema, LogoFormSchema } from "@/lib/schema"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Slider } from "@/components/ui/slider"
 import { Banner } from "@/components/banner"
 import { ColorPicker } from "@/components/color-picker"
 import { CustomImage } from "@/components/custom-image"
 import { FontsSelection } from "@/components/fonts-selection"
 import { notifyError } from "@/components/toast"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+          Form,
+          FormControl,
+          FormField,
+          FormItem,
+          FormLabel,
+          FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import {
+          Select,
+          SelectContent,
+          SelectItem,
+          SelectTrigger,
+          SelectValue,
+} from "@/components/ui/select"
+import { Slider } from "@/components/ui/slider"
+import { logoFormSchema, LogoFormSchema } from "@/lib/schema"
 
 import Fonts from "../../../public/fonts.json"
 
@@ -499,12 +499,12 @@ export function Logos() {
                       >
                         {randomizing ? (
                           <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Loader2Icon className="h-4 w-4 animate-spin" />
                             Randomizing...
                           </>
                         ) : (
                           <>
-                            <Shuffle className="h-4 w-4" />
+                            <ShuffleIcon className="h-4 w-4" />
                             Randomize
                           </>
                         )}
@@ -512,7 +512,7 @@ export function Logos() {
                       <Button type="submit" disabled={loading}>
                         {loading ? (
                           <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <Loader2Icon className="h-4 w-4 animate-spin" />
                             Downloading...
                           </>
                         ) : (

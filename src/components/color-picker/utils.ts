@@ -1,167 +1,116 @@
-import { formatHex, hsl, Hsl, oklch, Oklch, parse, rgb, Rgb } from "culori"
+import { formatHex, hsl, oklch, parse, rgb, type Hsl, type Oklch, type Rgb } from "culori"
 
-// Convert hex string to RGB tuple
-export function hexToRgb(
-  hex: string
-): [number, number, number, number?] | null {
-  const color = parse(hex)
-  if (!color || color.mode !== "rgb") return null
-  const { r, g, b, alpha } = color as Rgb
-  const result: [number, number, number, number?] = [
-    Math.round(r * 255),
-    Math.round(g * 255),
-    Math.round(b * 255),
-  ]
-  if (alpha !== undefined && alpha < 1) result.push(Math.round(alpha * 255))
-  return result
+const round255 = (v: number) => (v * 255 + 0.5) | 0
+
+function parseToRgb(hexOrStr: string): Rgb | null {
+  const color = parse(hexOrStr)
+  return color && color.mode === "rgb" ? (color as Rgb) : null
 }
 
-// Convert RGB values to HEX string
+export function hexToRgb(hex: string): [number, number, number, number?] | null {
+  const c = parseToRgb(hex)
+  if (!c) return null
+  const { r, g, b, alpha } = c
+  const tuple: [number, number, number, number?] = [
+    round255(r),
+    round255(g),
+    round255(b),
+  ]
+  if (alpha !== undefined && alpha < 1) tuple.push(round255(alpha))
+  return tuple
+}
+
 export function rgbToHex(r: number, g: number, b: number, a?: number): string {
-  const color: Rgb =
-    a !== undefined
-      ? { mode: "rgb", r: r / 255, g: g / 255, b: b / 255, alpha: a / 255 }
-      : { mode: "rgb", r: r / 255, g: g / 255, b: b / 255 }
+  const color: Rgb = a !== undefined
+    ? { mode: "rgb", r: r / 255, g: g / 255, b: b / 255, alpha: a / 255 }
+    : { mode: "rgb", r: r / 255, g: g / 255, b: b / 255 }
+
   return formatHex(color).toUpperCase()
 }
 
-// Convert RGB values to HSL values
-export function rgbToHsl(
-  r: number,
-  g: number,
-  b: number
-): [number, number, number] {
-  const color = hsl({ mode: "rgb", r: r / 255, g: g / 255, b: b / 255 })
-  return [color.h ?? 0, color.s ?? 0, color.l ?? 0]
+export function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const { h = 0, s = 0, l = 0 } = hsl({ mode: "rgb", r: r / 255, g: g / 255, b: b / 255 })
+  return [h, s, l]
 }
 
-// Convert HSL values to RGB
-export function hslToRgb(
-  h: number,
-  s: number,
-  l: number
-): [number, number, number] {
-  const color = rgb({ mode: "hsl", h, s, l })
-  return [
-    Math.round((color.r ?? 0) * 255),
-    Math.round((color.g ?? 0) * 255),
-    Math.round((color.b ?? 0) * 255),
-  ]
+export function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  const { r = 0, g = 0, b = 0 } = rgb({ mode: "hsl", h, s, l })
+  return [round255(r), round255(g), round255(b)]
 }
 
-// Convert hex to "r g b" or "r g b a" string
 export function hexToRgbString(hex: string): string | null {
-  const color = parse(hex)
-  if (!color || color.mode !== "rgb") return null
-  const { r, g, b, alpha } = color as Rgb
-  const [rr, gg, bb] = [r, g, b].map((v) => Math.round(v * 255))
-  return alpha !== undefined && alpha < 1
-    ? `${rr} ${gg} ${bb} ${Math.round(alpha * 255)}`
-    : `${rr} ${gg} ${bb}`
+  const c = parseToRgb(hex)
+  if (!c) return null
+  const { r, g, b, alpha } = c
+  const parts = [r, g, b].map(v => round255(v))
+  if (alpha !== undefined && alpha < 1) parts.push(round255(alpha))
+  return parts.join(" ")
 }
 
-// Convert hex to HSL string
 export function hexToHslString(hex: string): string | null {
-  const color = parse(hex)
-  if (!color || color.mode !== "rgb") return null
-  const hslColor = hsl(color as Rgb)
-  return `${(hslColor.h ?? 0).toFixed(1)} ${(hslColor.s * 100).toFixed(1)}% ${(hslColor.l * 100).toFixed(1)}%`
+  const c = parseToRgb(hex)
+  if (!c) return null
+  const { h = 0, s = 0, l = 0 } = hsl(c)
+  return `${h.toFixed(1)} ${(s * 100).toFixed(1)}% ${(l * 100).toFixed(1)}%`
 }
 
-// Convert hex to OKLCH string
 export function hexToOklchString(hex: string): string | null {
-  const color = parse(hex)
-  if (!color || color.mode !== "rgb") return null
-  const oklchColor = oklch(color as Rgb)
-  return `${oklchColor.l.toFixed(4)} ${oklchColor.c.toFixed(4)} ${oklchColor?.h?.toFixed(2)}`
+  const c = parseToRgb(hex)
+  if (!c) return null
+  const { l, c: chroma, h } = oklch(c)
+  const hue = !h || chroma <= 1e-6 ? 0 : h
+  return `${l.toFixed(4)} ${chroma.toFixed(4)} ${hue.toFixed(2)}`
 }
 
-// Parse HEX string and return formatted HEX
 export function parseHexString(hexStr: string): string | null {
-  const color = parse(hexStr)
-  if (!color || color.mode !== "rgb") return null
-  return formatHex(color as Rgb).toUpperCase()
+  const c = parseToRgb(hexStr)
+  return c ? formatHex(c).toUpperCase() : null
 }
 
-// Parse RGB string to tuple
-export function parseRgbString(
-  rgbStr: string
-): [number, number, number, number?] | null {
-  const color = parse(rgbStr)
-  if (!color || color.mode !== "rgb") return null
-  const { r, g, b, alpha } = color as Rgb
-  const result: [number, number, number, number?] = [
-    Math.round(r * 255),
-    Math.round(g * 255),
-    Math.round(b * 255),
+export function parseRgbString(str: string): [number, number, number, number?] | null {
+  const c = parseToRgb(str)
+  if (!c) return null
+  const { r, g, b, alpha } = c
+  const tuple: [number, number, number, number?] = [
+    round255(r),
+    round255(g),
+    round255(b),
   ]
-  if (alpha !== undefined && alpha < 1) result.push(Math.round(alpha * 255))
-  return result
+  if (alpha !== undefined && alpha < 1) tuple.push(round255(alpha))
+  return tuple
 }
 
-// Parse HSL string to tuple
-export function parseHslString(
-  hslStr: string
-): [number, number, number] | null {
-  const color = parse(hslStr)
+export function parseHslString(str: string): [number, number, number] | null {
+  const color = parse(str)
   if (!color || color.mode !== "hsl") return null
-  const { h, s, l } = color as Hsl
-  return [h ?? 0, s ?? 0, l ?? 0]
+  const { h = 0, s = 0, l = 0 } = color as Hsl
+  return [h, s, l]
 }
 
-// Parse OKLCH string to tuple
-export function parseOklchString(
-  oklchStr: string
-): [number, number, number] | null {
-  const color = parse(`oklch(${oklchStr})`)
+export function parseOklchString(str: string): [number, number, number] | null {
+  const color = parse(`oklch(${str})`)
   if (!color || color.mode !== "oklch") return null
-  const { l, c, h } = color as Oklch
-  return [l ?? 0, c ?? 0, h ?? 0]
+  const { l = 0, c = 0, h = 0 } = color as Oklch
+  return [l, c, h]
 }
 
-// Convert OKLCH to Oklab
-export function oklchToOklab(
-  L: number,
-  C: number,
-  H: number
-): [number, number, number] {
+export function oklchToOklab(L: number, C: number, H: number): [number, number, number] {
   const hRad = (H * Math.PI) / 180
-  const a = C * Math.cos(hRad)
-  const b = C * Math.sin(hRad)
-  return [L, a, b]
+  return [L, C * Math.cos(hRad), C * Math.sin(hRad)]
 }
 
-// Convert Oklab to RGB
-export function oklabToRgb(
-  L: number,
-  a: number,
-  b: number
-): [number, number, number] {
-  const oklabColor = { mode: "oklab" as const, l: L, a, b }
-  const color = rgb(oklabColor)
-  if (!color) return [0, 0, 0]
-  return [
-    Math.round((color.r ?? 0) * 255),
-    Math.round((color.g ?? 0) * 255),
-    Math.round((color.b ?? 0) * 255),
-  ]
+export function oklabToRgb(L: number, a: number, b: number): [number, number, number] {
+  const c = rgb({ mode: "oklab", l: L, a, b })
+  if (!c) return [0, 0, 0]
+  return [round255(c.r ?? 0), round255(c.g ?? 0), round255(c.b ?? 0)]
 }
 
-// Smart selector for display
 export function getInputValue(inputType: string, value: string): string {
-  const result = (() => {
-    switch (inputType) {
-      case "hex":
-        return parseHexString(value)
-      case "rgb":
-        return hexToRgbString(value)
-      case "hsl":
-        return hexToHslString(value)
-      case "oklch":
-        return hexToOklchString(value)
-      default:
-        return null
-    }
-  })()
-  return result || value
+  switch (inputType) {
+    case "hex": return parseHexString(value) ?? value
+    case "rgb": return hexToRgbString(value) ?? value
+    case "hsl": return hexToHslString(value) ?? value
+    case "oklch": return hexToOklchString(value) ?? value
+    default: return value
+  }
 }

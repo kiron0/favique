@@ -1,15 +1,15 @@
 "use client"
 
-import * as React from "react"
 import { getEmojiUrl, imgToFile } from "@/utils"
 import { Emoji } from "emojibase"
-import { Loader2 } from "lucide-react"
+import { Loader2Icon } from "lucide-react"
+import * as React from "react"
 
-import { useDefaultEmoji } from "@/hooks/use-default-emoji"
-import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
-import { Button } from "@/components/ui/button"
 import { CustomImage } from "@/components/custom-image"
 import { notifyError } from "@/components/toast"
+import { Button } from "@/components/ui/button"
+import { useDefaultEmoji } from "@/hooks/use-default-emoji"
+import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
 
 interface EmojiFaviconProps {
   emoji: Emoji
@@ -107,7 +107,7 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
           <Button disabled={isLoading} onClick={handleGenerate}>
             {isLoading ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2Icon className="h-4 w-4 animate-spin" />
                 Generating...
               </>
             ) : (
