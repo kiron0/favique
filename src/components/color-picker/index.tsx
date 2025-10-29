@@ -1,7 +1,9 @@
 import * as React from "react"
+import { ChevronRightIcon } from "lucide-react"
 import { HexColorPicker } from "react-colorful"
 
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   Popover,
@@ -15,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { notifyError } from "@/components/toast"
 
 import {
   getInputValue,
@@ -45,43 +48,58 @@ function ColorPicker({
   const [inputType, setInputType] = React.useState<
     "hex" | "rgb" | "hsl" | "oklch"
   >("hex")
+  const [inputText, setInputText] = React.useState<string>(
+    getInputValue("hex", value) || ""
+  )
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value.trim()
+  React.useEffect(() => {
+    setInputText(getInputValue(inputType, value) || "")
+  }, [value, inputType])
 
-    if (inputType === "hex") {
-      const hex = parseHexString(val)
-      if (hex) onChange?.(hex)
-      else onChange?.(value)
-    } else if (inputType === "rgb") {
-      const rgb = parseRgbString(val)
-      if (rgb) {
-        const hex = rgbToHex(rgb[0], rgb[1], rgb[2], rgb[3])
-        onChange?.(hex)
-      } else {
-        onChange?.(value)
+  const parseToHex = React.useCallback(
+    (text: string): string | undefined => {
+      const trimmed = text.trim()
+      if (inputType === "hex") {
+        return parseHexString(trimmed) || undefined
       }
-    } else if (inputType === "hsl") {
-      const hsl = parseHslString(val)
-      if (hsl) {
+      if (inputType === "rgb") {
+        const rgb = parseRgbString(trimmed)
+        return rgb ? rgbToHex(rgb[0], rgb[1], rgb[2], rgb[3]) : undefined
+      }
+      if (inputType === "hsl") {
+        const hsl = parseHslString(trimmed)
+        if (!hsl) return undefined
         const rgb = hslToRgb(...hsl)
-        const hex = rgbToHex(rgb[0], rgb[1], rgb[2])
-        onChange?.(hex)
-      } else {
-        onChange?.(value)
+        return rgbToHex(rgb[0], rgb[1], rgb[2])
       }
-    } else if (inputType === "oklch") {
-      const oklch = parseOklchString(val)
-      if (oklch) {
+      if (inputType === "oklch") {
+        const oklch = parseOklchString(trimmed)
+        if (!oklch) return undefined
         const [L, C, H] = oklch
         const [L_ok, a, b] = oklchToOklab(L, C, H)
         const rgb = oklabToRgb(L_ok, a, b)
-        const hex = rgbToHex(rgb[0], rgb[1], rgb[2])
-        onChange?.(hex)
-      } else {
-        onChange?.(value)
+        return rgbToHex(rgb[0], rgb[1], rgb[2])
       }
+      return undefined
+    },
+    [inputType]
+  )
+
+  const commitInputIfValid = React.useCallback(() => {
+    const hex = parseToHex(inputText)
+    if (hex) {
+      onChange?.(hex)
+    } else {
+      notifyError({
+        title: "Invalid color",
+        description: `'${inputText}' is not a valid color for the selected format.`,
+      })
     }
+  }, [inputText, parseToHex, onChange])
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value
+    setInputText(val)
   }
 
   return (
@@ -127,26 +145,40 @@ function ColorPicker({
                 <SelectItem value="oklch">OKLCH</SelectItem>
               </SelectContent>
             </Select>
-            <Input
-              type="text"
-              value={getInputValue(inputType, value) || ""}
-              onChange={handleInputChange}
-              disabled={disabled}
-              className="w-full uppercase"
-              placeholder={
-                inputType === "hex"
-                  ? "#FFFFFF"
-                  : inputType === "rgb"
-                    ? "255 255 255"
-                    : inputType === "hsl"
-                      ? "0.0 0.0% 100.0%"
-                      : "1 0 0"
-              }
-              aria-label="Color input"
-              maxLength={inputType === "hex" ? 7 : 20}
-              spellCheck={false}
-              autoComplete="off"
-            />
+            <div className="relative w-full">
+              <Input
+                type="text"
+                value={inputText}
+                onChange={handleInputChange}
+                disabled={disabled}
+                className="w-full pr-10 uppercase"
+                placeholder={
+                  inputType === "hex"
+                    ? "#FFFFFF"
+                    : inputType === "rgb"
+                      ? "255 255 255"
+                      : inputType === "hsl"
+                        ? "0.0 0.0% 100.0%"
+                        : "1 0 0"
+                }
+                aria-label="Color input"
+                maxLength={inputType === "hex" ? 7 : 20}
+                spellCheck={false}
+                autoComplete="off"
+              />
+              <Button
+                type="button"
+                onClick={commitInputIfValid}
+                disabled={disabled}
+                className="absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2 p-0"
+                aria-label="Apply color"
+                title="Apply color"
+                variant="outline"
+                size="icon"
+              >
+                <ChevronRightIcon />
+              </Button>
+            </div>
           </div>
         </div>
       </PopoverContent>

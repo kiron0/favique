@@ -142,19 +142,19 @@
   input[type="number"] {
     -moz-appearance: textfield;
   }
-}
 
-/* Top Loader */
-#nprogress .bar {
-  @apply !bg-primary;
-}
+  /* Top Loader */
+  #nprogress .bar {
+    @apply !bg-primary;
+  }
 
-#nprogress .spinner-icon {
-  @apply !border-l-primary !border-t-primary;
-}
+  #nprogress .spinner-icon {
+    @apply !border-l-primary !border-t-primary;
+  }
 
-#nprogress .peg {
-  box-shadow:
-    0 0 10px var(--primary),
-    0 0 5px var(--primary) !important;
+  #nprogress .peg {
+    box-shadow:
+      0 0 10px var(--primary),
+      0 0 5px var(--primary) !important;
+  }
 }
