@@ -1,26 +1,82 @@
 import { type Metadata } from "next"
+import { siteConfig } from "@/config"
 
+import { ArticleStructuredData } from "@/components/article-structured-data"
 import { Banner } from "@/components/banner"
+import { BreadcrumbStructuredData } from "@/components/breadcrumb-structured-data"
 import { SquareSpace } from "@/components/shared/tutorials/square-space"
 
+const title = "How to Add a Favicon to SquareSpace - Complete Guide"
+const description =
+  "Learn how to add a favicon to your SquareSpace website. This tutorial will guide you through the process step by step with screenshots."
+
 export const metadata: Metadata = {
-  title: "How to add a favicon to SquareSpace",
-  description:
-    "Learn how to add a favicon to your SquareSpace website. This tutorial will guide you through the process step by step.",
+  title,
+  description,
+  keywords: [
+    "squarespace favicon",
+    "add favicon to squarespace",
+    "squarespace favicon tutorial",
+    "squarespace favicon guide",
+    ...siteConfig.keywords,
+  ],
+  alternates: {
+    canonical: `${siteConfig.baseUrl}/tutorials/square-space-favicon`,
+  },
+  openGraph: {
+    type: "article",
+    locale: "en_US",
+    url: `${siteConfig.baseUrl}/tutorials/square-space-favicon`,
+    title,
+    description,
+    siteName: siteConfig.name,
+    images: [
+      {
+        url: siteConfig.ogImage,
+        width: 1200,
+        height: 630,
+        alt: title,
+        type: "image/png",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: [siteConfig.ogImage],
+    creator: siteConfig.links.twitter,
+  },
 }
 
 export default function Page() {
+  const url = `${siteConfig.baseUrl}/tutorials/square-space-favicon`
+
   return (
-    <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
-      <Banner
-        title="Tutorials"
-        description="Learn how to add a favicon to your SquareSpace website."
+    <>
+      <ArticleStructuredData
+        title={title}
+        description={description}
+        url={url}
       />
-      <div className="mx-auto w-full max-w-7xl space-y-20">
-        <div className="mx-4 flex-col space-y-12 xl:mx-0">
-          <SquareSpace />
+      <BreadcrumbStructuredData
+        items={[
+          { name: "Home", url: siteConfig.baseUrl },
+          { name: "Tutorials", url: `${siteConfig.baseUrl}/tutorials` },
+          { name: title, url },
+        ]}
+      />
+      <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
+        <Banner
+          title="Tutorials"
+          description="Learn how to add a favicon to your SquareSpace website."
+        />
+        <div className="mx-auto w-full max-w-7xl space-y-20">
+          <div className="mx-4 flex-col space-y-12 xl:mx-0">
+            <SquareSpace />
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }

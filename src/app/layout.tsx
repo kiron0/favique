@@ -19,18 +19,12 @@ export const viewport: Viewport = {
 }
 
 export function generateMetadata(): Metadata {
-  const BASE_URL =
-    process.env.NEXT_PUBLIC_BASE_URL ||
-    (process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000")
-
   return {
     title: {
       default: `${siteConfig.slogan} - ${siteConfig.name}`,
       template: `%s - ${siteConfig.name}`,
     },
-    metadataBase: new URL(BASE_URL),
+    metadataBase: new URL(siteConfig.baseUrl),
     description: siteConfig.description,
     keywords: siteConfig.keywords,
     authors: [
@@ -47,7 +41,7 @@ export function generateMetadata(): Metadata {
       telephone: false,
     },
     alternates: {
-      canonical: BASE_URL,
+      canonical: siteConfig.baseUrl,
     },
     robots: {
       index: true,
@@ -63,13 +57,13 @@ export function generateMetadata(): Metadata {
     openGraph: {
       type: "website",
       locale: "en_US",
-      url: BASE_URL,
+      url: siteConfig.baseUrl,
       title: siteConfig.name,
       description: siteConfig.description,
       siteName: siteConfig.name,
       images: [
         {
-          url: new URL(siteConfig.ogImage, BASE_URL),
+          url: siteConfig.ogImage,
           width: 1200,
           height: 630,
           alt: siteConfig.name,
@@ -81,7 +75,7 @@ export function generateMetadata(): Metadata {
       card: "summary_large_image",
       title: siteConfig.name,
       description: siteConfig.description,
-      images: [new URL(siteConfig.ogImage, BASE_URL)],
+      images: [siteConfig.ogImage],
       creator: siteConfig.links.twitter,
       site: siteConfig.links.twitter,
     },
