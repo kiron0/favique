@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next"
 import NextTopLoader from "nextjs-toploader"
 
 import { Toaster } from "@/components/ui/toaster"
@@ -21,6 +22,7 @@ export function Providers({
       <main className="flex min-h-svh w-full flex-col overflow-auto">
         {children}
       </main>
+      <Analytics />
       <Footer />
       <Toaster />
       <NextTopLoader showForHashAnchor={false} />
