@@ -1,7 +1,14 @@
 import type { Metadata } from "next"
+import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 
-import { Emoji } from "@/components/shared/emoji"
+const Emoji = dynamic(
+  () =>
+    import("@/components/shared/emoji").then((mod) => ({ default: mod.Emoji })),
+  {
+    ssr: true,
+  }
+)
 
 const title = "Favicon Generator - Emoji to Favicon"
 const description =

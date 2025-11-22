@@ -1,7 +1,14 @@
 import type { Metadata } from "next"
+import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 
-import { Logos } from "@/components/shared/logos"
+const Logos = dynamic(
+  () =>
+    import("@/components/shared/logos").then((mod) => ({ default: mod.Logos })),
+  {
+    ssr: true,
+  }
+)
 
 const title = "The best Logo Generator (completely free)"
 const description =

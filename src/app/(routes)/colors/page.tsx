@@ -1,7 +1,16 @@
 import type { Metadata } from "next"
+import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 
-import { Colors } from "@/components/shared/colors"
+const Colors = dynamic(
+  () =>
+    import("@/components/shared/colors").then((mod) => ({
+      default: mod.Colors,
+    })),
+  {
+    ssr: true,
+  }
+)
 
 const title = "Color Converter - HEX, RGB, HSL, OKLCH"
 const description =

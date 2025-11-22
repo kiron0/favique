@@ -34,7 +34,7 @@ const nextConfig: NextConfig = {
     ],
   },
   turbopack: {},
-  webpack: (config, { isServer, dev }) => {
+  webpack: (config, { isServer, dev, webpack }) => {
     if (!isServer && !dev) {
       if (!config.resolve) {
         config.resolve = {}
@@ -45,7 +45,21 @@ const nextConfig: NextConfig = {
         util: false,
         buffer: false,
         crypto: false,
+        path: false,
+        os: false,
+        fs: false,
+        net: false,
+        tls: false,
+        child_process: false,
       }
+
+      config.plugins = [
+        ...(config.plugins || []),
+        new webpack.IgnorePlugin({
+          resourceRegExp:
+            /^(stream|util|buffer|crypto|path|os|fs|net|tls|child_process)$/,
+        }),
+      ]
 
       config.optimization = {
         ...config.optimization,
@@ -53,6 +67,7 @@ const nextConfig: NextConfig = {
           chunks: "all",
           maxInitialRequests: 25,
           minSize: 20000,
+          maxSize: 244000,
           cacheGroups: {
             default: false,
             vendors: false,
@@ -77,11 +92,25 @@ const nextConfig: NextConfig = {
               priority: 40,
               enforce: true,
             },
+            cmdk: {
+              name: "cmdk",
+              chunks: "async",
+              test: /[\\/]node_modules[\\/]cmdk[\\/]/,
+              priority: 35,
+              enforce: true,
+            },
             emojiData: {
               name: "emoji-data",
               test: /[\\/]node_modules[\\/]emojibase-data[\\/]/,
-              chunks: "all",
+              chunks: "async",
               priority: 35,
+              enforce: true,
+            },
+            zod: {
+              name: "zod",
+              chunks: "all",
+              test: /[\\/]node_modules[\\/]zod[\\/]/,
+              priority: 30,
               enforce: true,
             },
             commons: {

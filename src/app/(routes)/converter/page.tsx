@@ -1,7 +1,16 @@
 import type { Metadata } from "next"
+import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 
-import { Converter } from "@/components/shared/converter"
+const Converter = dynamic(
+  () =>
+    import("@/components/shared/converter").then((mod) => ({
+      default: mod.Converter,
+    })),
+  {
+    ssr: true,
+  }
+)
 
 const title = "Favicon Generator - Image to Favicon"
 const description =
