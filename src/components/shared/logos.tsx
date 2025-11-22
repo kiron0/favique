@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { siteConfig } from "@/config"
 import { calculateSizes, drawRoundedRect, loadFonts } from "@/utils"
 import CanvasToSVG from "@/utils/canvas-to-svg"
@@ -7,34 +8,40 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { saveAs } from "file-saver"
 import JSZip from "jszip"
 import { Loader2Icon, ShuffleIcon } from "lucide-react"
-import * as React from "react"
 import { useForm, UseFormReturn } from "react-hook-form"
+import { useDebouncedCallback } from "use-debounce"
 
+import { LogoFormSchema, logoFormSchema } from "@/lib/schema"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Slider } from "@/components/ui/slider"
 import { Banner } from "@/components/banner"
 import { ColorPicker } from "@/components/color-picker"
 import { CustomImage } from "@/components/custom-image"
 import { FontsSelection } from "@/components/fonts-selection"
 import { notifyError } from "@/components/toast"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import {
-          Form,
-          FormControl,
-          FormField,
-          FormItem,
-          FormLabel,
-          FormMessage,
-} from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import {
-          Select,
-          SelectContent,
-          SelectItem,
-          SelectTrigger,
-          SelectValue,
-} from "@/components/ui/select"
-import { Slider } from "@/components/ui/slider"
-import { logoFormSchema, LogoFormSchema } from "@/lib/schema"
 
 import Fonts from "../../../public/fonts.json"
 
@@ -148,89 +155,99 @@ export function Logos() {
   }
 
   const updateCanvas = React.useCallback(async () => {
-    const data = form.getValues()
+    const performUpdate = async () => {
+      const data = form.getValues()
 
-    const currentFont = Fonts.find((font) => font.family === data.fontFamily)
-    const selectedFont = currentFont?.variants.find(
-      (v) => v.name === data.fontWeight
-    )
+      const currentFont = Fonts.find((font) => font.family === data.fontFamily)
+      const selectedFont = currentFont?.variants.find(
+        (v) => v.name === data.fontWeight
+      )
 
-    if (!selectedFont) return
+      if (!selectedFont) return
 
-    const [, weight, style] = selectedFont.name.split(" ")
+      const [, weight, style] = selectedFont.name.split(" ")
 
-    const canvas = document.createElement("canvas")
+      const canvas = document.createElement("canvas")
 
-    if (!canvas) return
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
+      if (!canvas) return
+      const ctx = canvas.getContext("2d")
+      if (!ctx) return
 
-    const width = 500
-    const height = 300
-    canvas.width = width * 2
-    canvas.height = height * 2
-    canvas.style.width = `${width}px`
-    canvas.style.height = `${height}px`
-    ctx.scale(2, 2)
+      const width = 500
+      const height = 300
+      canvas.width = width * 2
+      canvas.height = height * 2
+      canvas.style.width = `${width}px`
+      canvas.style.height = `${height}px`
+      ctx.scale(2, 2)
 
-    ctx.clearRect(0, 0, width, height)
-    ctx.fillStyle = data.bannerBackgroundColor
-    ctx.fillRect(0, 0, width, height)
+      ctx.clearRect(0, 0, width, height)
+      ctx.fillStyle = data.bannerBackgroundColor
+      ctx.fillRect(0, 0, width, height)
 
-    await loadFonts({
-      families: [data.fontFamily],
-    })
+      await loadFonts({
+        families: [data.fontFamily],
+      })
 
-    const paddingBetween = 20
-    const { fontSize, logoRadius } = calculateSizes(
-      ctx,
-      data,
-      width,
-      height,
-      paddingBetween,
-      style,
-      weight
-    )
+      const paddingBetween = 20
+      const { fontSize, logoRadius } = calculateSizes(
+        ctx,
+        data,
+        width,
+        height,
+        paddingBetween,
+        style,
+        weight
+      )
 
-    ctx.font = `${style} ${weight} ${fontSize}px ${data.fontFamily}`
-    const bannerTextWidth = ctx.measureText(data.bannerText).width
+      ctx.font = `${style} ${weight} ${fontSize}px ${data.fontFamily}`
+      const bannerTextWidth = ctx.measureText(data.bannerText).width
 
-    const logoWidth = logoRadius * 2
-    const totalContentWidth = logoWidth + paddingBetween + bannerTextWidth
-    const startX = (width - totalContentWidth) / 2
-    const centerY = height / 2
+      const logoWidth = logoRadius * 2
+      const totalContentWidth = logoWidth + paddingBetween + bannerTextWidth
+      const startX = (width - totalContentWidth) / 2
+      const centerY = height / 2
 
-    const logoX = startX + logoRadius
-    const cornerRadius = Math.min(data.logoRoundness, logoRadius)
+      const logoX = startX + logoRadius
+      const cornerRadius = Math.min(data.logoRoundness, logoRadius)
 
-    drawRoundedRect(
-      ctx,
-      logoX - logoRadius,
-      centerY - logoRadius,
-      logoWidth,
-      logoWidth,
-      cornerRadius
-    )
-    ctx.fillStyle = data.logoBackgroundColor
-    ctx.fill()
+      drawRoundedRect(
+        ctx,
+        logoX - logoRadius,
+        centerY - logoRadius,
+        logoWidth,
+        logoWidth,
+        cornerRadius
+      )
+      ctx.fillStyle = data.logoBackgroundColor
+      ctx.fill()
 
-    ctx.fillStyle = data.logoColor
-    ctx.textAlign = "center"
-    ctx.textBaseline = "middle"
-    ctx.fillText(data.logoText, logoX, centerY)
+      ctx.fillStyle = data.logoColor
+      ctx.textAlign = "center"
+      ctx.textBaseline = "middle"
+      ctx.fillText(data.logoText, logoX, centerY)
 
-    const bannerTextX = logoX + logoRadius + paddingBetween
-    ctx.fillStyle = data.bannerColor
-    ctx.textAlign = "left"
-    ctx.fillText(data.bannerText, bannerTextX, centerY)
+      const bannerTextX = logoX + logoRadius + paddingBetween
+      ctx.fillStyle = data.bannerColor
+      ctx.textAlign = "left"
+      ctx.fillText(data.bannerText, bannerTextX, centerY)
 
-    const exporter = new CanvasToSVG(canvas)
-    const svgData = exporter.toSVGWithFullScreen()
-    setFiles({
-      img: canvas.toDataURL("image/png"),
-      svg: svgData,
-    })
+      const exporter = new CanvasToSVG(canvas)
+      const svgData = exporter.toSVGWithFullScreen()
+      setFiles({
+        img: canvas.toDataURL("image/png"),
+        svg: svgData,
+      })
+    }
+
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(performUpdate, { timeout: 1000 })
+    } else {
+      setTimeout(performUpdate, 0)
+    }
   }, [form])
+
+  const debouncedUpdateCanvas = useDebouncedCallback(updateCanvas, 150)
 
   const handleRandomize = React.useCallback(async () => {
     if (randomizing) return
@@ -250,9 +267,11 @@ export function Logos() {
 
       await form.trigger()
 
-      setTimeout(() => {
-        updateCanvas()
-      }, 0)
+      if ("requestIdleCallback" in window) {
+        requestIdleCallback(() => updateCanvas(), { timeout: 500 })
+      } else {
+        setTimeout(() => updateCanvas(), 0)
+      }
     } finally {
       setRandomizing(false)
     }
@@ -286,9 +305,11 @@ export function Logos() {
     if (typeof window === "undefined") return
 
     updateCanvas()
-    const subscription = form.watch(() => updateCanvas())
+    const subscription = form.watch(() => {
+      debouncedUpdateCanvas()
+    })
     return () => subscription.unsubscribe()
-  }, [form, updateCanvas])
+  }, [form, updateCanvas, debouncedUpdateCanvas])
 
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
@@ -304,7 +325,8 @@ export function Logos() {
                 Logo Generator
               </CardTitle>
               <CardDescription className="text-sm">
-                Fill in the settings below to generate a logo. Download your logo in a variety of layouts and formats.
+                Fill in the settings below to generate a logo. Download your
+                logo in a variety of layouts and formats.
               </CardDescription>
             </CardHeader>
             <CardContent>

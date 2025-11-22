@@ -9,6 +9,7 @@ import {
 import { saveAs } from "file-saver"
 import JSZip from "jszip"
 import { useForm, UseFormReturn } from "react-hook-form"
+import { useDebouncedCallback } from "use-debounce"
 
 import { textIconFormSchema, TextIconFormSchema } from "@/lib/schema"
 import { notifyError } from "@/components/toast"
@@ -162,42 +163,55 @@ export function useFaviconGenerator(
   const updateCanvas = React.useCallback(async () => {
     if (typeof window === "undefined" || !canvasRef.current) return
 
-    const data = form.getValues()
+    const performUpdate = async () => {
+      const data = form.getValues()
 
-    const selectedFont = fontVariants.find((v) => v.name === data.fontWeight)
+      const selectedFont = fontVariants.find((v) => v.name === data.fontWeight)
 
-    if (!selectedFont) {
-      console.error("Selected font variant not found")
-      return
+      if (!selectedFont) {
+        return
+      }
+
+      const [, weight, style] = selectedFont.name.split(" ")
+
+      await loadFonts({
+        families: [data.fontFamily],
+      })
+
+      const payload: TextIconGeneratorOptions = {
+        ...data,
+        fontStyle: style.toLowerCase() as "normal" | "italic",
+        fontSize: data.fontSize * 4,
+        fontWeight: weight,
+        cornerRadius: data.cornerRadius * 4,
+      }
+
+      const generator = new TextIconGenerator(canvasRef.current!)
+      const textIcon = generator.generate(payload)
+      const url = textIcon.toDataURL()
+      setImg(url)
     }
 
-    const [, weight, style] = selectedFont.name.split(" ")
-
-    await loadFonts({
-      families: [data.fontFamily],
-    })
-
-    const payload: TextIconGeneratorOptions = {
-      ...data,
-      fontStyle: style.toLowerCase() as "normal" | "italic",
-      fontSize: data.fontSize * 4,
-      fontWeight: weight,
-      cornerRadius: data.cornerRadius * 4,
+    // Defer heavy canvas operations to avoid blocking main thread
+    if ("requestIdleCallback" in window) {
+      requestIdleCallback(performUpdate, { timeout: 1000 })
+    } else {
+      setTimeout(performUpdate, 0)
     }
-
-    const generator = new TextIconGenerator(canvasRef.current)
-    const textIcon = generator.generate(payload)
-    const url = textIcon.toDataURL()
-    setImg(url)
   }, [canvasRef, form, fontVariants])
+
+  // Debounce canvas updates to avoid excessive re-renders
+  const debouncedUpdateCanvas = useDebouncedCallback(updateCanvas, 150)
 
   React.useEffect(() => {
     if (typeof window !== "undefined" && canvasRef.current) {
       updateCanvas()
-      const subscription = form.watch(() => updateCanvas())
+      const subscription = form.watch(() => {
+        debouncedUpdateCanvas()
+      })
       return () => subscription.unsubscribe()
     }
-  }, [canvasRef, form, updateCanvas])
+  }, [canvasRef, form, updateCanvas, debouncedUpdateCanvas])
 
   return {
     img,

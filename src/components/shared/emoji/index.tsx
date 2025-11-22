@@ -1,53 +1,113 @@
 "use client"
 
-import { Emoji as EmojiProps } from "emojibase"
-import emojis from "emojibase-data/en/data.json"
-import data from "emojibase-data/en/messages.json"
 import * as React from "react"
+import { Emoji as EmojiProps } from "emojibase"
 
-import { Banner } from "@/components/banner"
-import { Installation } from "@/components/installation"
 import {
-          Dialog,
-          DialogContent,
-          DialogDescription,
-          DialogHeader,
-          DialogTitle,
-          DialogTrigger,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import {
-          Select,
-          SelectContent,
-          SelectItem,
-          SelectTrigger,
-          SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "@/components/ui/select"
+import { Banner } from "@/components/banner"
+import { Installation } from "@/components/installation"
 
 import { EmojiCard } from "./emoji-card"
 import { EmojiFavicon } from "./emoji-favicon"
 
 export function Emoji() {
+  const [emojis, setEmojis] = React.useState<EmojiProps[]>([])
+  const [data, setData] = React.useState<{
+    groups: Array<{ message: string; order: number; key: string }>
+  } | null>(null)
+  const [loading, setLoading] = React.useState(true)
+
+  React.useEffect(() => {
+    const loadEmojiData = async () => {
+      try {
+        const loadData = async () => {
+          const [emojisData, messagesData] = await Promise.all([
+            import("emojibase-data/en/data.json"),
+            import("emojibase-data/en/messages.json"),
+          ])
+
+          if ("requestIdleCallback" in window) {
+            requestIdleCallback(
+              () => {
+                setEmojis(emojisData.default as EmojiProps[])
+                setData(
+                  messagesData.default as {
+                    groups: Array<{
+                      message: string
+                      order: number
+                      key: string
+                    }>
+                  }
+                )
+                setLoading(false)
+              },
+              { timeout: 2000 }
+            )
+          } else {
+            setTimeout(() => {
+              setEmojis(emojisData.default as EmojiProps[])
+              setData(
+                messagesData.default as {
+                  groups: Array<{ message: string; order: number; key: string }>
+                }
+              )
+              setLoading(false)
+            }, 0)
+          }
+        }
+
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(loadData, { timeout: 1000 })
+        } else {
+          setTimeout(loadData, 100)
+        }
+      } catch {
+        setLoading(false)
+      }
+    }
+    loadEmojiData()
+  }, [])
+
   const groupFilters = React.useMemo(
     () =>
-      data.groups.map(({ message, order, ...rest }) => ({
+      data?.groups.map(({ message, order, ...rest }) => ({
         label: message,
         val: order.toString(),
         ...rest,
-      })),
-    []
+      })) || [],
+    [data]
   )
 
-  const [selectedGroup, setSelectedGroup] = React.useState<string>(
-    groupFilters[0].val
-  )
+  const [selectedGroup, setSelectedGroup] = React.useState<string>("")
+
+  React.useEffect(() => {
+    if (groupFilters.length > 0 && !selectedGroup) {
+      setSelectedGroup(groupFilters[0].val)
+    }
+  }, [groupFilters, selectedGroup])
 
   const filteredEmojis = React.useMemo(() => {
+    if (!selectedGroup) return []
     return emojis.filter((emoji) => {
       const group = emoji.group?.toString()
       return group === selectedGroup
     }) as EmojiProps[]
-  }, [selectedGroup])
+  }, [selectedGroup, emojis])
 
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
@@ -86,27 +146,37 @@ export function Emoji() {
           </div>
           <div className="space-y-2">
             <Label>Category</Label>
-            <Select
-              onValueChange={setSelectedGroup}
-              defaultValue={selectedGroup}
-            >
-              <SelectTrigger className="w-full capitalize md:w-md">
-                <SelectValue placeholder="Select an emoji group" className="" />
-              </SelectTrigger>
-              <SelectContent>
-                {groupFilters.map((group) => (
-                  <SelectItem
-                    key={group.key}
-                    value={group.val}
-                    className="capitalize"
-                  >
-                    {group.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            {loading ? (
+              <div className="text-muted-foreground flex h-10 w-full items-center justify-center rounded-md border">
+                Loading categories...
+              </div>
+            ) : (
+              <Select onValueChange={setSelectedGroup} value={selectedGroup}>
+                <SelectTrigger className="w-full capitalize md:w-md">
+                  <SelectValue
+                    placeholder="Select an emoji group"
+                    className=""
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {groupFilters.map((group) => (
+                    <SelectItem
+                      key={group.key}
+                      value={group.val}
+                      className="capitalize"
+                    >
+                      {group.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
-          {filteredEmojis.length > 0 ? (
+          {loading ? (
+            <div className="text-muted-foreground flex h-20 w-full items-center justify-center overflow-hidden rounded-md border p-1">
+              Loading emojis...
+            </div>
+          ) : filteredEmojis.length > 0 ? (
             <div className="flex flex-wrap items-center gap-3">
               {filteredEmojis.map((emoji) => (
                 <Dialog key={emoji.emoji}>

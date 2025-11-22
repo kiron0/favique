@@ -28,15 +28,31 @@ const nextConfig: NextConfig = {
       "@radix-ui/react-slot",
       "react-hook-form",
       "zod",
+      "cmdk",
+      "react-colorful",
+      "emojibase-data",
     ],
   },
   turbopack: {},
   webpack: (config, { isServer, dev }) => {
     if (!isServer && !dev) {
+      if (!config.resolve) {
+        config.resolve = {}
+      }
+      config.resolve.fallback = {
+        ...(config.resolve.fallback || {}),
+        stream: false,
+        util: false,
+        buffer: false,
+        crypto: false,
+      }
+
       config.optimization = {
         ...config.optimization,
         splitChunks: {
           chunks: "all",
+          maxInitialRequests: 25,
+          minSize: 20000,
           cacheGroups: {
             default: false,
             vendors: false,
@@ -44,13 +60,35 @@ const nextConfig: NextConfig = {
               name: "framework",
               chunks: "all",
               test: /(?<!node_modules.*)[\\/]node_modules[\\/](react|react-dom|scheduler|prop-types|use-subscription)[\\/]/,
+              priority: 50,
+              enforce: true,
+            },
+            nextjs: {
+              name: "nextjs",
+              chunks: "all",
+              test: /[\\/]node_modules[\\/]next[\\/]/,
+              priority: 45,
+              enforce: true,
+            },
+            radix: {
+              name: "radix-ui",
+              chunks: "all",
+              test: /[\\/]node_modules[\\/]@radix-ui[\\/]/,
               priority: 40,
+              enforce: true,
+            },
+            emojiData: {
+              name: "emoji-data",
+              test: /[\\/]node_modules[\\/]emojibase-data[\\/]/,
+              chunks: "all",
+              priority: 35,
               enforce: true,
             },
             commons: {
               name: "commons",
               minChunks: 2,
               priority: 20,
+              reuseExistingChunk: true,
             },
           },
         },
@@ -97,7 +135,79 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/og.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/assets/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/fonts.json",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:path*.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:path*.jpg",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:path*.jpeg",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:path*.svg",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:path*.webp",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/:path*.avif",
         headers: [
           {
             key: "Cache-Control",
