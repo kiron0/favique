@@ -77,21 +77,21 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
           src={src}
           width={512}
           height={512}
-          alt={emoji.emoji}
+          alt=""
           className="h-auto w-20 rounded-md"
         />
         <CustomImage
           src={src}
           width={512}
           height={512}
-          alt={emoji.emoji}
+          alt=""
           className="h-auto w-16 rounded-md"
         />
         <CustomImage
           src={src}
           width={512}
           height={512}
-          alt={emoji.emoji}
+          alt=""
           className="h-auto w-10 rounded-md"
         />
       </div>

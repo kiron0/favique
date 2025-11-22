@@ -69,8 +69,13 @@ export function Navbar() {
               <ToggleTheme />
               <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="sm">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    aria-label="Open navigation menu"
+                  >
                     <MenuIcon className="size-4" />
+                    <span className="sr-only">Open navigation menu</span>
                   </Button>
                 </SheetTrigger>
                 <SheetContent className="z-[99] w-11/12 overflow-y-auto">

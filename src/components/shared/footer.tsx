@@ -1,14 +1,14 @@
 "use client"
 
-import { siteConfig } from "@/config"
-import Link from "next/link"
 import * as React from "react"
+import Link from "next/link"
+import { siteConfig } from "@/config"
+import { Loader2Icon } from "lucide-react"
 
-import { Logo } from "@/components/logo"
-import { notifyError, notifySuccess } from "@/components/toast"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Loader2Icon } from "lucide-react"
+import { Logo } from "@/components/logo"
+import { notifyError, notifySuccess } from "@/components/toast"
 
 export function Footer() {
   const [email, setEmail] = React.useState<string>("")
@@ -50,7 +50,7 @@ export function Footer() {
       <div className="mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-10 px-4 text-center lg:flex-row lg:text-left xl:px-0">
         <div className="flex w-full shrink flex-col items-center justify-between gap-6 lg:max-w-lg lg:items-start">
           <Logo className="lg:justify-start" />
-          <p className="text-muted-foreground text-sm">
+          <p className="text-secondary-foreground text-sm">
             {siteConfig.description}
           </p>
         </div>
@@ -73,8 +73,8 @@ export function Footer() {
             <Button type="submit" disabled={!email || isSubmitting}>
               {isSubmitting ? (
                 <>
-                <Loader2Icon className="h-4 w-4 animate-spin" />
-                Subscribing...
+                  <Loader2Icon className="h-4 w-4 animate-spin" />
+                  Subscribing...
                 </>
               ) : (
                 "Subscribe"
@@ -84,8 +84,10 @@ export function Footer() {
         </div>
       </div>
       <div className="mx-auto w-full max-w-7xl space-y-2 px-4 text-center lg:px-0">
-        <h2 className="text-lg font-semibold">Built with</h2>
-        <div className="text-muted-foreground text-sm">
+        <h2 className="text-secondary-foreground text-lg font-semibold">
+          Built with
+        </h2>
+        <div className="text-secondary-foreground text-sm">
           {siteConfig.capitalizeName} is built with{" "}
           <a
             href="https://www.npmjs.com/package/favium"
@@ -97,7 +99,7 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <div className="text-muted-foreground mx-auto flex w-full max-w-7xl flex-col-reverse justify-between gap-4 px-4 text-center text-sm font-medium md:flex-col lg:flex-row lg:items-center lg:text-left xl:px-0">
+      <div className="text-secondary-foreground mx-auto flex w-full max-w-7xl flex-col-reverse justify-between gap-4 px-4 text-center text-sm font-medium md:flex-col lg:flex-row lg:items-center lg:text-left xl:px-0">
         <p>
           &copy; {new Date().getFullYear()} {siteConfig.capitalizeName}. All
           rights reserved.
@@ -106,7 +108,9 @@ export function Footer() {
           <li className="text-primary underline hover:no-underline">
             <Link href="/terms-of-use"> Terms and Use</Link>
           </li>
-          <span className="text-muted-foreground">|</span>
+          <li className="text-secondary-foreground" aria-hidden="true">
+            |
+          </li>
           <li className="text-primary underline hover:no-underline">
             <Link href="/privacy-policy"> Privacy Policy</Link>
           </li>

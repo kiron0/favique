@@ -83,7 +83,7 @@ export function Home() {
                   height={1080}
                   placeholder="blur"
                   blurDataURL={item.img}
-                  alt={item.name}
+                  alt=""
                 />
                 <div className="flex flex-col justify-center gap-2 p-4">
                   <h2 className="text-lg font-semibold">{item.name}</h2>

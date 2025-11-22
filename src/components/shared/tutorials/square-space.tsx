@@ -19,7 +19,7 @@ export function SquareSpace() {
         src="/assets/tutorials/tutorials-6.png"
         placeholder="blur"
         blurDataURL="/assets/tutorials/tutorials-6.png"
-        alt="Favicon examples"
+        alt=""
         className="w-full rounded-md border"
         width={1920}
         height={1080}
@@ -46,7 +46,7 @@ export function SquareSpace() {
         src="/assets/tutorials/tutorials-7.png"
         placeholder="blur"
         blurDataURL="/assets/tutorials/tutorials-7.png"
-        alt="Favicon examples"
+        alt=""
         className="w-full max-w-xs rounded-md border"
         width={1920}
         height={1080}
@@ -72,7 +72,7 @@ export function SquareSpace() {
         src="/assets/tutorials/tutorials-8.png"
         placeholder="blur"
         blurDataURL="/assets/tutorials/tutorials-8.png"
-        alt="Favicon examples"
+        alt=""
         className="w-full rounded-md border"
         width={1920}
         height={1080}
@@ -88,7 +88,7 @@ export function SquareSpace() {
         src="/assets/tutorials/tutorials-9.png"
         placeholder="blur"
         blurDataURL="/assets/tutorials/tutorials-9.png"
-        alt="Favicon examples"
+        alt=""
         className="w-full rounded-md border"
         width={1920}
         height={1080}
@@ -108,7 +108,7 @@ export function SquareSpace() {
         src="/assets/tutorials/tutorials-10.png"
         placeholder="blur"
         blurDataURL="/assets/tutorials/tutorials-10.png"
-        alt="Favicon examples"
+        alt=""
         className="w-full rounded-md border"
         width={1920}
         height={1080}
@@ -125,7 +125,7 @@ export function SquareSpace() {
         src="/assets/tutorials/tutorials-11.png"
         placeholder="blur"
         blurDataURL="/assets/tutorials/tutorials-11.png"
-        alt="Favicon examples"
+        alt=""
         className="w-full rounded-md border"
         width={1920}
         height={1080}

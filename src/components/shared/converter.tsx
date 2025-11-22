@@ -175,7 +175,7 @@ export function Converter() {
                       src={preview}
                       width={180}
                       height={180}
-                      alt="Preview"
+                      alt=""
                       className="mx-auto max-h-64 rounded-md border object-contain"
                     />
                     <p className="text-muted-foreground text-sm text-balance">

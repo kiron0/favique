@@ -1,11 +1,26 @@
-import { Analytics } from "@vercel/analytics/next"
-import NextTopLoader from "nextjs-toploader"
+"use client"
+
+import dynamic from "next/dynamic"
 
 import { Toaster } from "@/components/ui/toaster"
 import { Footer } from "@/components/shared/footer"
 import { Navbar } from "@/components/shared/navbar"
 
 import { ThemeProvider } from "./theme-provider"
+
+const Analytics = dynamic(
+  () =>
+    import("@vercel/analytics/next").then((mod) => ({
+      default: mod.Analytics,
+    })),
+  {
+    ssr: false,
+  }
+)
+
+const NextTopLoader = dynamic(() => import("nextjs-toploader"), {
+  ssr: false,
+})
 
 export function Providers({
   children,

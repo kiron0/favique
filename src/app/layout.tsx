@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next"
 import { Concert_One } from "next/font/google"
+import Script from "next/script"
 import { siteConfig } from "@/config"
 import { Providers } from "@/providers"
 
@@ -10,12 +11,13 @@ import "@/styles/globals.css"
 const concertOne = Concert_One({
   weight: ["400"],
   subsets: ["latin"],
+  display: "swap",
+  preload: true,
 })
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
 }
 
 export function generateMetadata(): Metadata {
@@ -95,13 +97,19 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7767850897360933"
+        <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
+        <link
+          rel="preconnect"
+          href="https://pagead2.googlesyndication.com"
           crossOrigin="anonymous"
         />
       </head>
       <body className={cn("antialiased", concertOne.className)}>
+        <Script
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7767850897360933"
+          strategy="lazyOnload"
+          crossOrigin="anonymous"
+        />
         <Providers>{children}</Providers>
       </body>
     </html>

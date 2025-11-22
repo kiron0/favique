@@ -113,6 +113,7 @@ function ColorPicker({
           )}
           style={{ backgroundColor: value }}
           disabled={disabled}
+          aria-label={`Select color, current color is ${value}`}
         >
           <span className="absolute inset-0 flex items-center justify-center font-semibold uppercase">
             {value}

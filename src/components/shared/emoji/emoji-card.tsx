@@ -18,7 +18,7 @@ export function EmojiCard({ emoji }: EmojiCardProps) {
         src={src}
         height={512}
         width={512}
-        alt={emoji.emoji}
+        alt=""
         className="h-auto w-10 rounded-md"
       />
     </div>

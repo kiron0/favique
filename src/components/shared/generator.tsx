@@ -71,21 +71,21 @@ export function Generator() {
                   src={img}
                   width={512}
                   height={512}
-                  alt="Generated Favicon"
+                  alt=""
                   className="h-auto w-12"
                 />
                 <CustomImage
                   src={img}
                   width={512}
                   height={512}
-                  alt="Generated Favicon"
+                  alt=""
                   className="h-auto w-8"
                 />
                 <CustomImage
                   src={img}
                   width={512}
                   height={512}
-                  alt="Generated Favicon"
+                  alt=""
                   className="h-auto w-4"
                 />
               </div>

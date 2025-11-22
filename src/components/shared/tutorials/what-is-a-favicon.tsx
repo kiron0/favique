@@ -25,7 +25,7 @@ export function WhatIsAFavicon() {
             src={image}
             placeholder="blur"
             blurDataURL={image}
-            alt="Favicon examples"
+            alt=""
             className="w-full rounded-md border"
             width={1920}
             height={1080}
@@ -40,7 +40,7 @@ export function WhatIsAFavicon() {
         src="/assets/tutorials/tutorials-4.png"
         placeholder="blur"
         blurDataURL="/assets/tutorials/tutorials-4.png"
-        alt="Favicon examples"
+        alt=""
         className="w-full rounded-md border"
         width={1920}
         height={1080}
@@ -63,7 +63,7 @@ export function WhatIsAFavicon() {
         src="/assets/tutorials/tutorials-5.png"
         placeholder="blur"
         blurDataURL="/assets/tutorials/tutorials-5.png"
-        alt="Favicon examples"
+        alt=""
         className="w-full rounded-md border"
         width={1920}
         height={1080}
