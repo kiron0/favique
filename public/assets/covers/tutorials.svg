@@ -1,0 +1,21 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="48" fill="#EFF2F4"/>
+  <rect x="72" y="72" width="1056" height="576" rx="36" fill="#FBFCFD" stroke="#D3DAE0" stroke-width="2"/>
+  <rect x="136" y="144" width="928" height="104" rx="28" fill="#FFFFFF" stroke="#D3DAE0" stroke-width="2"/>
+  <circle cx="204" cy="196" r="22" fill="#1F3A5F"/>
+  <path d="M194 196L201 203L215 189" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="250" y="174" width="310" height="18" rx="9" fill="#324B68"/>
+  <rect x="250" y="206" width="420" height="14" rx="7" fill="#CAD4DD"/>
+  <rect x="136" y="274" width="928" height="104" rx="28" fill="#FFFFFF" stroke="#D3DAE0" stroke-width="2"/>
+  <circle cx="204" cy="326" r="22" fill="#6E8AA3"/>
+  <path d="M194 326L201 333L215 319" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="250" y="304" width="268" height="18" rx="9" fill="#324B68"/>
+  <rect x="250" y="336" width="462" height="14" rx="7" fill="#CAD4DD"/>
+  <rect x="136" y="404" width="928" height="104" rx="28" fill="#FFFFFF" stroke="#D3DAE0" stroke-width="2"/>
+  <circle cx="204" cy="456" r="22" fill="#B07A54"/>
+  <path d="M194 456L201 463L215 449" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="250" y="434" width="344" height="18" rx="9" fill="#324B68"/>
+  <rect x="250" y="466" width="386" height="14" rx="7" fill="#CAD4DD"/>
+  <text x="132" y="582" fill="#243647" font-family="Arial, sans-serif" font-size="48" font-weight="700">Tutorials</text>
+  <text x="132" y="626" fill="#62717C" font-family="Arial, sans-serif" font-size="26">Installation help and format-specific guides when you need them.</text>
+</svg>

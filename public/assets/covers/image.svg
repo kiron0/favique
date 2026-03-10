@@ -1,0 +1,16 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="48" fill="#F6F1E8"/>
+  <rect x="72" y="72" width="1056" height="576" rx="36" fill="#FFFDFC" stroke="#D9CCBA" stroke-width="2"/>
+  <rect x="132" y="132" width="640" height="384" rx="28" fill="#F2E8DB" stroke="#CDBCA5" stroke-width="2"/>
+  <rect x="168" y="168" width="568" height="312" rx="20" fill="#FFF9F1"/>
+  <path d="M204 410L316 302L398 380L480 268L636 410V444H204V410Z" fill="#D78F6B"/>
+  <path d="M430 410L538 320L644 410V444H430V410Z" fill="#6E8D7B"/>
+  <circle cx="612" cy="246" r="38" fill="#E1BC67"/>
+  <rect x="840" y="152" width="220" height="220" rx="28" fill="#FCF7EF" stroke="#D9CCBA" stroke-width="2"/>
+  <rect x="882" y="194" width="56" height="56" rx="14" fill="#D78F6B"/>
+  <rect x="962" y="194" width="56" height="56" rx="14" fill="#6E8D7B"/>
+  <rect x="882" y="274" width="56" height="56" rx="14" fill="#E1BC67"/>
+  <rect x="962" y="274" width="56" height="56" rx="14" fill="#2D3A3A"/>
+  <text x="132" y="582" fill="#2D3A3A" font-family="Arial, sans-serif" font-size="48" font-weight="700">Image</text>
+  <text x="132" y="626" fill="#6D6257" font-family="Arial, sans-serif" font-size="26">Turn an existing asset into a favicon pack.</text>
+</svg>

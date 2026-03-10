@@ -1,0 +1,16 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="48" fill="#F4F0EA"/>
+  <rect x="72" y="72" width="1056" height="576" rx="36" fill="#FFFCF8" stroke="#D8CEC2" stroke-width="2"/>
+  <line x1="136" y1="264" x2="1064" y2="264" stroke="#E2D8CC" stroke-width="2" stroke-dasharray="8 12"/>
+  <line x1="136" y1="464" x2="1064" y2="464" stroke="#E2D8CC" stroke-width="2" stroke-dasharray="8 12"/>
+  <text x="140" y="438" fill="#2E2B29" font-family="Georgia, serif" font-size="260" font-weight="700">Aa</text>
+  <rect x="828" y="176" width="196" height="68" rx="18" fill="#F3E6D6"/>
+  <text x="864" y="220" fill="#8A5A3B" font-family="Arial, sans-serif" font-size="30" font-weight="700">Title</text>
+  <rect x="828" y="272" width="236" height="22" rx="11" fill="#DDD3C8"/>
+  <rect x="828" y="314" width="200" height="22" rx="11" fill="#DDD3C8"/>
+  <rect x="828" y="356" width="224" height="22" rx="11" fill="#DDD3C8"/>
+  <rect x="828" y="420" width="96" height="96" rx="24" fill="#2E2B29"/>
+  <text x="852" y="482" fill="#FFF9F1" font-family="Arial, sans-serif" font-size="44" font-weight="700">T</text>
+  <text x="132" y="582" fill="#2E2B29" font-family="Arial, sans-serif" font-size="48" font-weight="700">Text</text>
+  <text x="132" y="626" fill="#6C6258" font-family="Arial, sans-serif" font-size="26">Build a favicon from initials, names, or short labels.</text>
+</svg>

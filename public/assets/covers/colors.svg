@@ -1,0 +1,29 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="48" fill="#F4F4F2"/>
+  <rect x="72" y="72" width="1056" height="576" rx="36" fill="#FBFBFA" stroke="#D6D6D2" stroke-width="2"/>
+  <rect x="132" y="142" width="936" height="132" rx="28" fill="#FFFFFF" stroke="#D6D6D2" stroke-width="2"/>
+  <rect x="168" y="178" width="240" height="60" rx="18" fill="#111827"/>
+  <text x="196" y="218" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="30" font-weight="700">#0F172A</text>
+  <rect x="452" y="178" width="182" height="60" rx="18" fill="#F1F5F9"/>
+  <text x="482" y="218" fill="#0F172A" font-family="Arial, sans-serif" font-size="26" font-weight="700">RGB</text>
+  <rect x="664" y="178" width="182" height="60" rx="18" fill="#F1F5F9"/>
+  <text x="698" y="218" fill="#0F172A" font-family="Arial, sans-serif" font-size="26" font-weight="700">HSL</text>
+  <rect x="876" y="178" width="156" height="60" rx="18" fill="#F1F5F9"/>
+  <text x="896" y="218" fill="#0F172A" font-family="Arial, sans-serif" font-size="24" font-weight="700">OKLCH</text>
+  <rect x="132" y="334" width="936" height="56" rx="28" fill="url(#palette)"/>
+  <rect x="132" y="426" width="216" height="76" rx="24" fill="#0EA5E9"/>
+  <rect x="372" y="426" width="216" height="76" rx="24" fill="#10B981"/>
+  <rect x="612" y="426" width="216" height="76" rx="24" fill="#F97316"/>
+  <rect x="852" y="426" width="216" height="76" rx="24" fill="#E11D48"/>
+  <text x="132" y="582" fill="#111827" font-family="Arial, sans-serif" font-size="48" font-weight="700">Colors</text>
+  <text x="132" y="626" fill="#62626A" font-family="Arial, sans-serif" font-size="26">Inspect and convert color values across common formats.</text>
+  <defs>
+    <linearGradient id="palette" x1="132" y1="362" x2="1068" y2="362" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0EA5E9"/>
+      <stop offset="0.25" stop-color="#10B981"/>
+      <stop offset="0.5" stop-color="#F59E0B"/>
+      <stop offset="0.75" stop-color="#F97316"/>
+      <stop offset="1" stop-color="#E11D48"/>
+    </linearGradient>
+  </defs>
+</svg>

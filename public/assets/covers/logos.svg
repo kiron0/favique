@@ -1,0 +1,18 @@
+<svg width="1200" height="720" viewBox="0 0 1200 720" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="720" rx="48" fill="#EEF2EC"/>
+  <rect x="72" y="72" width="1056" height="576" rx="36" fill="#FAFCFA" stroke="#CFD8D0" stroke-width="2"/>
+  <rect x="144" y="156" width="236" height="236" rx="44" fill="#203632"/>
+  <circle cx="262" cy="274" r="68" fill="#88B6A0"/>
+  <rect x="430" y="156" width="236" height="236" rx="44" fill="#E7EFEA"/>
+  <path d="M490 334L548 214L606 334H490Z" fill="#203632"/>
+  <path d="M538 304L576 228L614 304H538Z" fill="#88B6A0"/>
+  <rect x="716" y="156" width="236" height="236" rx="44" fill="#D7E3DB"/>
+  <circle cx="790" cy="230" r="34" fill="#203632"/>
+  <circle cx="878" cy="230" r="34" fill="#88B6A0"/>
+  <circle cx="790" cy="318" r="34" fill="#88B6A0"/>
+  <circle cx="878" cy="318" r="34" fill="#203632"/>
+  <rect x="144" y="444" width="808" height="84" rx="28" fill="#F3F7F4" stroke="#CFD8D0" stroke-width="2"/>
+  <text x="186" y="498" fill="#203632" font-family="Arial, sans-serif" font-size="34" font-weight="700">Logo ideas, layout variants, and brand-first exports</text>
+  <text x="132" y="582" fill="#203632" font-family="Arial, sans-serif" font-size="48" font-weight="700">Logos</text>
+  <text x="132" y="626" fill="#61716A" font-family="Arial, sans-serif" font-size="26">Browse visual directions before exporting your favicon.</text>
+</svg>

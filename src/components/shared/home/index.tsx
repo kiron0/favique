@@ -22,7 +22,7 @@ const tools: Tool[] = [
   {
     name: "Image",
     path: "/converter",
-    img: "/assets/image.png",
+    img: "/assets/covers/image.svg",
     description:
       "Convert an existing logo or image into a favicon pack for modern browsers.",
     badge: "Most direct",
@@ -31,7 +31,7 @@ const tools: Tool[] = [
   {
     name: "Text",
     path: "/generator",
-    img: "/assets/text.png",
+    img: "/assets/covers/text.svg",
     description:
       "Generate a favicon from text when you need a simple identity quickly.",
     badge: "From scratch",
@@ -40,7 +40,7 @@ const tools: Tool[] = [
   {
     name: "Emoji",
     path: "/emoji",
-    img: "/assets/emoji.png",
+    img: "/assets/covers/emoji.svg",
     description:
       "Create a favicon from an emoji for a lightweight and fast starting point.",
     badge: "Quick start",
@@ -49,7 +49,7 @@ const tools: Tool[] = [
   {
     name: "Logos",
     path: "/logos",
-    img: "/assets/logos.png",
+    img: "/assets/covers/logos.svg",
     description:
       "Browse ready-made logo styles when you need visual direction before exporting.",
     badge: "Brand assets",
@@ -58,7 +58,7 @@ const tools: Tool[] = [
   {
     name: "Colors",
     path: "/colors",
-    img: "/assets/colors.jpg",
+    img: "/assets/covers/colors.svg",
     description:
       "Convert and inspect brand colors across HEX, RGB, HSL, and OKLCH.",
     badge: "Design support",
@@ -67,7 +67,7 @@ const tools: Tool[] = [
   {
     name: "Tutorials",
     path: "/tutorials",
-    img: "/assets/tutorials.png",
+    img: "/assets/covers/tutorials.svg",
     description:
       "Follow installation guides and format-specific tutorials once your files are ready.",
     badge: "Guides",
@@ -78,13 +78,8 @@ const tools: Tool[] = [
 export function Home() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
-      <Banner
-        title="Favicon Generator"
-        description="The only favicon generator you need for your next project. Quickly generate your favicon from text, image, or choose from hundreds of emojis."
-      />
-
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 p-4 xl:p-0">
-        <section className="grid w-full gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <section className="grid w-full gap-6 lg:grid-cols-[minmax(0,1fr)_320px] mt-8">
           <div className="bg-background space-y-5 rounded-[28px] border p-8 shadow-sm md:p-10">
             <span className="text-muted-foreground text-xs font-semibold tracking-[0.16em] uppercase">
               Favicon tools, kept simple
@@ -152,10 +147,8 @@ export function Home() {
                 <CustomImage
                   src={item.img}
                   className="h-44 w-full object-cover"
-                  width={1920}
-                  height={1080}
-                  placeholder="blur"
-                  blurDataURL={item.img}
+                  width={1200}
+                  height={720}
                   alt={`${item.name} tool preview`}
                 />
                 <div className="flex flex-1 flex-col justify-between gap-5 p-5">
