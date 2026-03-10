@@ -1,28 +1,28 @@
 "use client"
 
-import { MAX_FILE_SIZE } from "@/utils"
-import { Loader2Icon, XIcon } from "lucide-react"
 import * as React from "react"
+import { MAX_FILE_SIZE } from "@/utils"
+import { DownloadIcon, Loader2Icon, XIcon } from "lucide-react"
 
-import { Banner } from "@/components/banner"
-import { CustomImage } from "@/components/custom-image"
-import { Installation } from "@/components/installation"
-import { notifyError } from "@/components/toast"
+import { cn } from "@/lib/utils"
+import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
 import { Button } from "@/components/ui/button"
 import {
-          Card,
-          CardContent,
-          CardDescription,
-          CardHeader,
-          CardTitle,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
 } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
-import { cn } from "@/lib/utils"
+import { Banner } from "@/components/banner"
+import { CustomImage } from "@/components/custom-image"
+import { Installation } from "@/components/installation"
+import { notifyError } from "@/components/toast"
 
-interface TState {
+interface ConverterState {
   file: File | null
   preview: string | null
   loading: boolean
@@ -34,11 +34,38 @@ interface TState {
   }
 }
 
+const ACCEPTED_FORMATS = ["PNG", "JPG", "JPEG", "SVG"] as const
+const MAX_FILE_SIZE_LABEL = `${Math.round((MAX_FILE_SIZE / 1024 / 1024) * 10) / 10}MB`
+const steps = [
+  "Upload a square or high-resolution image",
+  "Optionally add manifest name fields",
+  "Download a ready-to-use favicon ZIP",
+] as const
+const deliverables = [
+  "favicon.ico",
+  "favicon-16x16.png",
+  "favicon-32x32.png",
+  "apple-touch-icon.png",
+  "manifest.webmanifest",
+] as const
+
+function formatFileSize(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+function getFileTypeLabel(file: File | null) {
+  if (!file?.type) return "Unknown"
+  if (file.type === "image/svg+xml") return "SVG"
+  return file.type.replace("image/", "").toUpperCase()
+}
+
 export function Converter() {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const { generateBundle } = useFaviconGenerator(canvasRef)
 
-  const [state, setState] = React.useState<TState>({
+  const [state, setState] = React.useState<ConverterState>({
     file: null,
     preview: null,
     loading: false,
@@ -50,51 +77,86 @@ export function Converter() {
     },
   })
 
-  const updateState = (newState: Partial<typeof state>) => {
+  const updateState = React.useCallback((newState: Partial<ConverterState>) => {
     setState((prevState) => ({ ...prevState, ...newState }))
-  }
+  }, [])
 
   const { file, preview, loading, dragActive, wantToAddSiteName, siteConfig } =
     state
 
-  const handleFile = (file: File) => {
-    if (!file) {
-      updateState({ dragActive: false })
-      return notifyError({
-        title: "Invalid file",
-        description: "Please select a valid image (PNG/JPG/SVG, max 5MB)",
-      })
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      updateState({ dragActive: false })
-      return notifyError({
-        title: "File too large",
-        description: `Please select a file smaller than ${MAX_FILE_SIZE} MB.`,
-      })
-    }
-    if (file.type.includes("image/") === false) {
-      updateState({ dragActive: false })
-      return notifyError({
-        title: "Unsupported file type",
-        description: "Please select a PNG, JPG, or SVG file.",
-      })
+  const resetSelection = React.useCallback(() => {
+    if (preview) {
+      URL.revokeObjectURL(preview)
     }
 
     updateState({
-      file,
-      preview: URL.createObjectURL(file),
+      file: null,
+      preview: null,
       dragActive: false,
+      loading: false,
+      wantToAddSiteName: false,
+      siteConfig: {
+        name: "",
+        short_name: "",
+      },
     })
-  }
+  }, [preview, updateState])
+
+  React.useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview)
+      }
+    }
+  }, [preview])
+
+  const handleFile = React.useCallback(
+    (nextFile: File | null) => {
+      if (!nextFile) {
+        updateState({ dragActive: false })
+        return notifyError({
+          title: "Invalid file",
+          description: `Please select a valid image (${ACCEPTED_FORMATS.join("/")}, max ${MAX_FILE_SIZE_LABEL}).`,
+        })
+      }
+
+      if (nextFile.size > MAX_FILE_SIZE) {
+        updateState({ dragActive: false })
+        return notifyError({
+          title: "File too large",
+          description: `Please select a file smaller than ${MAX_FILE_SIZE_LABEL}.`,
+        })
+      }
+
+      if (!nextFile.type.startsWith("image/")) {
+        updateState({ dragActive: false })
+        return notifyError({
+          title: "Unsupported file type",
+          description: `Please select one of: ${ACCEPTED_FORMATS.join(", ")}.`,
+        })
+      }
+
+      if (preview) {
+        URL.revokeObjectURL(preview)
+      }
+
+      updateState({
+        file: nextFile,
+        preview: URL.createObjectURL(nextFile),
+        dragActive: false,
+      })
+    },
+    [preview, updateState]
+  )
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault()
-    handleFile(e.target.files?.[0] as File)
+    handleFile(e.target.files?.[0] ?? null)
   }
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault()
-    handleFile(e.dataTransfer.files?.[0] as File)
+    handleFile(e.dataTransfer.files?.[0] ?? null)
   }
 
   const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
@@ -114,14 +176,14 @@ export function Converter() {
       return notifyError({
         title: "Missing site name",
         description:
-          "Please enter a site name and short name or uncheck the option.",
+          "Please enter a site name and short name, or disable manifest naming.",
       })
     }
 
     updateState({ loading: true })
 
     try {
-      generateBundle({
+      await generateBundle({
         canvas: canvasRef.current,
         image: file,
         manifest: wantToAddSiteName ? siteConfig : undefined,
@@ -133,30 +195,44 @@ export function Converter() {
         description: "Please try again later.",
       })
     } finally {
-      updateState({
-        loading: false,
-      })
+      updateState({ loading: false })
     }
   }
 
+  const fileSummary = React.useMemo(
+    () =>
+      file
+        ? [
+            { label: "Filename", value: file.name },
+            { label: "Size", value: formatFileSize(file.size) },
+            { label: "Type", value: getFileTypeLabel(file) },
+          ]
+        : [],
+    [file]
+  )
+
   return (
-    <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
-      <Banner
-        title="Favicon Converter / Generate from Image"
-        description="Quickly generate your favicon from an image by uploading your image below. Download your favicon in the most up to date formats."
-      />
-      <div className="mx-auto w-full max-w-7xl space-y-20">
-        <div className="mx-3 xl:mx-0">
-          <Card className="w-full border-none">
-            <CardHeader>
+    <div className="pb-2">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 p-4 xl:p-0">
+        <Banner
+          label="Favicon Converter"
+          title="Turn an image into a complete favicon pack."
+          description="Upload a logo, icon, or square image and download the favicon files needed for modern browsers. Add manifest names only if you want them included in the generated package."
+          steps={[...steps]}
+        />
+
+        <section className="w-full space-y-6">
+          <Card className="border-none shadow-sm">
+            <CardHeader className="space-y-2">
               <CardTitle className="text-xl font-bold md:text-2xl">
-                Converter
+                Upload image
               </CardTitle>
               <CardDescription className="text-sm">
-                Upload an image to convert it to a favicon pack.
+                Best results come from square artwork with enough padding around
+                the main shape.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-6">
               <div
                 onDragEnter={handleDrag}
                 onDragLeave={handleDrag}
@@ -165,56 +241,42 @@ export function Converter() {
                 className={cn(
                   "rounded-lg border-2 border-dashed text-center transition-colors",
                   dragActive ? "bg-secondary border-primary" : "bg-background",
-                  !file &&
-                    "hover:bg-secondary hover:border-primary cursor-pointer"
+                  !file && "hover:bg-secondary hover:border-primary"
                 )}
               >
                 {preview ? (
-                  <div className="relative flex min-h-60 flex-col items-center justify-center gap-4 py-6">
+                  <div className="relative flex min-h-60 cursor-pointer flex-col items-center justify-center gap-4 py-6">
                     <CustomImage
                       src={preview}
                       width={180}
                       height={180}
-                      alt=""
+                      alt="Custom Image"
                       className="mx-auto max-h-64 rounded-md border object-contain"
                     />
-                    <p className="text-muted-foreground text-sm text-balance">
-                      {file?.name} ({Math.round((file?.size || 0) / 1024)} KB)
-                    </p>
                     <Button
+                      type="button"
                       variant="destructive"
-                      onClick={() =>
-                        updateState({
-                          file: null,
-                          preview: null,
-                          dragActive: false,
-                          wantToAddSiteName: false,
-                          siteConfig: {
-                            name: "",
-                            short_name: "",
-                          },
-                        })
-                      }
+                      onClick={resetSelection}
                       className="absolute top-2 right-2 h-8 w-8 rounded-full p-0"
+                      aria-label="Remove selected image"
                     >
                       <XIcon className="size-4" />
                     </Button>
                   </div>
                 ) : (
-                  <label
-                    htmlFor="file-upload"
-                    className={cn(!file && "cursor-pointer")}
-                  >
-                    <div className="flex min-h-60 flex-col items-center justify-center space-y-2 text-balance">
+                  <label htmlFor="file-upload" className="block">
+                    <div className="flex min-h-60 cursor-pointer flex-col items-center justify-center space-y-2 px-6 text-balance">
                       <p className="text-muted-foreground">
-                        Drag & drop an image here or
+                        Drag & drop an image here or click to browse
                       </p>
                       <p className="text-muted-foreground text-sm">
-                        Supports only image files (Max 5MB)
+                        Supports {ACCEPTED_FORMATS.join(", ")} (Max{" "}
+                        {MAX_FILE_SIZE_LABEL})
                       </p>
                     </div>
                   </label>
                 )}
+
                 <Input
                   type="file"
                   accept="image/*"
@@ -223,86 +285,160 @@ export function Converter() {
                   id="file-upload"
                 />
               </div>
-              <div className="items-top flex space-x-2">
-                <Checkbox
-                  id="want-to-add-site-name"
-                  checked={wantToAddSiteName}
-                  onCheckedChange={(value) => {
-                    updateState({ wantToAddSiteName: value as boolean })
-                    if (!value) {
-                      updateState({ siteConfig: { name: "", short_name: "" } })
-                    }
-                  }}
-                />
-                <div className="grid gap-1.5 leading-none">
-                  <Label
-                    htmlFor="want-to-add-site-name"
-                    className="cursor-pointer"
-                  >
-                    Add site name and short name to manifest
-                  </Label>
-                  <p className="text-muted-foreground text-xs">
-                    This will add the site name and short name to the web
-                    manifest file. If you don&apos;t want to add it, leave it
-                    unchecked.
-                  </p>
+
+              {fileSummary.length > 0 && (
+                <div className="grid gap-3 sm:grid-cols-3">
+                  {fileSummary.map((item) => (
+                    <div
+                      key={item.label}
+                      className="bg-muted/20 space-y-1 rounded-xl border p-4"
+                    >
+                      <p className="text-muted-foreground text-xs uppercase">
+                        {item.label}
+                      </p>
+                      <p className="truncate text-sm font-medium">
+                        {item.value}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              </div>
-              {wantToAddSiteName && (
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="site-name">Site Name</Label>
-                    <Input
-                      type="text"
-                      placeholder="Enter your site name"
-                      value={siteConfig.name}
-                      onChange={(e) =>
-                        updateState({
-                          siteConfig: {
-                            ...siteConfig,
-                            name: e.target.value,
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="site-short-name">Site Short Name</Label>
-                    <Input
-                      type="text"
-                      placeholder="Enter your site short name"
-                      value={siteConfig.short_name}
-                      onChange={(e) =>
-                        updateState({
-                          siteConfig: {
-                            ...siteConfig,
-                            short_name: e.target.value,
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                </div>
-              )}
-              {file && (
-                <Button
-                  onClick={handleGenerate}
-                  disabled={loading}
-                  className="w-full"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2Icon className="h-4 w-4 animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    "Download Favicon Pack"
-                  )}
-                </Button>
               )}
             </CardContent>
           </Card>
-        </div>
+
+          {file && (
+            <Card className="border-none shadow-sm">
+              <CardHeader className="space-y-2">
+                <CardTitle className="text-lg font-semibold">
+                  Manifest options
+                </CardTitle>
+                <CardDescription className="text-sm">
+                  Add app name fields to `manifest.webmanifest` only if you need
+                  them.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <div className="flex items-start gap-3 rounded-xl border p-4">
+                  <Checkbox
+                    id="want-to-add-site-name"
+                    checked={wantToAddSiteName}
+                    onCheckedChange={(value) => {
+                      updateState({ wantToAddSiteName: value as boolean })
+                      if (!value) {
+                        updateState({
+                          siteConfig: { name: "", short_name: "" },
+                        })
+                      }
+                    }}
+                  />
+                  <div className="space-y-1.5">
+                    <Label
+                      htmlFor="want-to-add-site-name"
+                      className="cursor-pointer"
+                    >
+                      Include manifest name fields
+                    </Label>
+                    <p className="text-muted-foreground text-xs leading-5">
+                      Adds `name` and `short_name` to the generated web
+                      manifest.
+                    </p>
+                  </div>
+                </div>
+
+                {wantToAddSiteName && (
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="site-name">Site name</Label>
+                      <Input
+                        id="site-name"
+                        type="text"
+                        placeholder="Enter your site name"
+                        value={siteConfig.name}
+                        onChange={(e) =>
+                          updateState({
+                            siteConfig: {
+                              ...siteConfig,
+                              name: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="site-short-name">Short name</Label>
+                      <Input
+                        id="site-short-name"
+                        type="text"
+                        placeholder="Enter your site short name"
+                        value={siteConfig.short_name}
+                        onChange={(e) =>
+                          updateState({
+                            siteConfig: {
+                              ...siteConfig,
+                              short_name: e.target.value,
+                            },
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </section>
+
+        {file && (
+          <Card className="border-none shadow-sm">
+            <CardHeader className="space-y-2">
+              <CardTitle className="text-lg font-semibold">
+                Download package
+              </CardTitle>
+              <CardDescription className="text-sm">
+                Your ZIP includes the core favicon files plus a manifest and
+                README.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+                {deliverables.map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm"
+                  >
+                    <span className="font-mono">{item}</span>
+                    <span className="text-muted-foreground">Included</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <p className="text-muted-foreground text-xs leading-5">
+                  The ZIP download starts automatically after generation.
+                </p>
+                <Button
+                  type="button"
+                  onClick={handleGenerate}
+                  disabled={loading}
+                  className="w-full md:w-auto"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2Icon className="size-4 animate-spin" />
+                      Generating...
+                    </>
+                  ) : (
+                    <>
+                      <DownloadIcon className="size-4" />
+                      Download favicon pack
+                    </>
+                  )}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <Installation />
       </div>
     </div>

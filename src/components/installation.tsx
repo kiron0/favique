@@ -23,7 +23,7 @@ const links = [
     sizes: "16x16",
     href: "/favicon-16x16.png",
   },
-  { rel: "manifest", href: "/site.webmanifest" },
+  { rel: "manifest", href: "/manifest.webmanifest" },
 ]
 
 export function Installation() {
@@ -44,7 +44,7 @@ export function Installation() {
           <code>favicon.ico</code>
         </li>
         <li>
-          <code>site.webmanifest</code>
+          <code>manifest.webmanifest</code>
         </li>
       </ul>
       <p className="text-muted-foreground">

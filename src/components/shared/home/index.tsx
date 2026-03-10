@@ -4,8 +4,8 @@ import { Route } from "next"
 import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Banner } from "@/components/banner"
+import { Button } from "@/components/ui/button"
 import { CustomImage } from "@/components/custom-image"
 import { Resources } from "@/components/shared/resources"
 
@@ -75,58 +75,33 @@ const tools: Tool[] = [
   },
 ]
 
+const steps = [
+  "Choose the tool that matches your starting asset",
+  "Generate or refine the favicon files you need",
+  "Use tutorials and utilities only when needed",
+] as const
+
 export function Home() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 p-4 xl:p-0">
-        <section className="grid w-full gap-6 lg:grid-cols-[minmax(0,1fr)_320px] mt-8">
-          <div className="bg-background space-y-5 rounded-[28px] border p-8 shadow-sm md:p-10">
-            <span className="text-muted-foreground text-xs font-semibold tracking-[0.16em] uppercase">
-              Favicon tools, kept simple
-            </span>
-            <div className="space-y-3">
-              <h1 className="max-w-3xl text-3xl font-bold tracking-tight md:text-4xl">
-                Generate a favicon from the asset you already have.
-              </h1>
-              <p className="text-muted-foreground max-w-2xl text-sm leading-6 md:text-base">
-                Start with an image, text, emoji, or logo. Then use the color
-                tools and tutorials only when you need them.
-              </p>
-            </div>
+        <Banner
+          label="Favicon Generator"
+          title="Generate a favicon from the asset you already have."
+          description="Start with an image, text, emoji, or logo. Then use the color tools and tutorials only when you need them."
+          steps={[...steps]}
+        />
 
-            <div className="flex flex-wrap gap-3">
-              <Button asChild>
-                <Link href="/converter">
-                  Start with image
-                  <ArrowRightIcon className="size-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href="/generator">Generate from text</Link>
-              </Button>
-            </div>
-          </div>
-
-          <div className="bg-muted/30 space-y-4 rounded-[28px] border p-6">
-            <div className="space-y-1">
-              <p className="text-xs font-semibold tracking-[0.16em] uppercase">
-                Fast path
-              </p>
-              <h2 className="text-lg font-semibold">Pick the shortest route</h2>
-            </div>
-            <div className="space-y-3 text-sm leading-6">
-              <p>
-                Use <strong>Image</strong> if you already have a brand mark.
-              </p>
-              <p>
-                Use <strong>Text</strong> or <strong>Emoji</strong> if you need
-                something usable quickly.
-              </p>
-              <p>
-                Use <strong>Tutorials</strong> once the favicon files are ready.
-              </p>
-            </div>
-          </div>
+        <section className="flex flex-wrap gap-3">
+          <Button asChild>
+            <Link href="/converter">
+              Start with image
+              <ArrowRightIcon className="size-4" />
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/generator">Generate from text</Link>
+          </Button>
         </section>
 
         <section className="w-full space-y-6">

@@ -5,12 +5,20 @@ import { siteConfig } from "@/config"
 
 import { Banner } from "@/components/banner"
 
+const steps = [
+  "Review the rules for using the site",
+  "Understand responsibility for generated assets",
+  "Check third-party licensing before reuse",
+] as const
+
 export function TermsOfUse() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        title="Terms of Use"
+        label="Terms of Use"
+        title="Review the rules for using this website and its outputs."
         description="These terms of use outline the rules and regulations for the use of our website."
+        steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
         <div className="mx-4 flex-col space-y-12 xl:mx-0">

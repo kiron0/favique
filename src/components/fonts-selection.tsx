@@ -1,19 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, ChevronDownIcon } from "lucide-react"
-import { useDebounce } from "use-debounce"
+import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/components/ui/command"
+import { Input } from "@/components/ui/input"
 import {
   Popover,
   PopoverContent,
@@ -27,69 +19,188 @@ interface FontsSelectionProps {
   onValueChange: (value: string) => void
 }
 
-const PAGE_SIZE = 50
+const FONT_OPTIONS = ALL_FONTS.map((font) => ({
+  family: font.family,
+  searchValue: font.family.toLowerCase(),
+}))
+
+const LIST_HEIGHT = 320
+const ITEM_HEIGHT = 40
+const OVERSCAN = 8
 
 export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
   const [open, setOpen] = React.useState(false)
-  const [loadedCount, setLoadedCount] = React.useState(PAGE_SIZE)
   const [searchQuery, setSearchQuery] = React.useState("")
-  const [debouncedQuery] = useDebounce(searchQuery, 300)
-  const sentinelRef = React.useRef<HTMLDivElement | null>(null)
+  const [scrollTop, setScrollTop] = React.useState(0)
+  const [activeIndex, setActiveIndex] = React.useState(-1)
+
+  const deferredQuery = React.useDeferredValue(searchQuery)
+  const listRef = React.useRef<HTMLDivElement | null>(null)
+  const listboxId = React.useId()
+
+  const normalizedQuery = deferredQuery.trim().toLowerCase()
 
   const filteredFonts = React.useMemo(() => {
-    if (!debouncedQuery) return ALL_FONTS
-    return ALL_FONTS.filter((font) =>
-      font.family.toLowerCase().includes(debouncedQuery.toLowerCase())
+    if (!normalizedQuery) {
+      return FONT_OPTIONS
+    }
+
+    return FONT_OPTIONS.filter((font) =>
+      font.searchValue.includes(normalizedQuery)
     )
-  }, [debouncedQuery])
+  }, [normalizedQuery])
 
-  const visibleFonts = React.useMemo(() => {
-    return filteredFonts.slice(0, loadedCount)
-  }, [filteredFonts, loadedCount])
+  const selectedFontNumber = React.useMemo(
+    () => FONT_OPTIONS.findIndex((font) => font.family === value) + 1,
+    [value]
+  )
 
-  const loadMore = React.useCallback(() => {
-    setLoadedCount((prev) => Math.min(prev + PAGE_SIZE, filteredFonts.length))
-  }, [filteredFonts.length])
+  const selectedIndex = React.useMemo(
+    () => filteredFonts.findIndex((font) => font.family === value),
+    [filteredFonts, value]
+  )
+
+  const totalHeight = filteredFonts.length * ITEM_HEIGHT
+  const visibleCount = Math.ceil(LIST_HEIGHT / ITEM_HEIGHT) + OVERSCAN * 2
+  const startIndex = Math.max(0, Math.floor(scrollTop / ITEM_HEIGHT) - OVERSCAN)
+  const endIndex = Math.min(filteredFonts.length, startIndex + visibleCount)
+  const visibleFonts = filteredFonts.slice(startIndex, endIndex)
+
+  const resetState = React.useCallback(() => {
+    setSearchQuery("")
+    setScrollTop(0)
+    setActiveIndex(-1)
+  }, [])
+
+  const closePopover = React.useCallback(() => {
+    setOpen(false)
+    resetState()
+  }, [resetState])
+
+  const selectFont = React.useCallback(
+    (fontFamily: string) => {
+      onValueChange(fontFamily)
+      closePopover()
+    },
+    [closePopover, onValueChange]
+  )
 
   React.useEffect(() => {
-    setLoadedCount(PAGE_SIZE)
-  }, [debouncedQuery])
+    if (!open) {
+      return
+    }
+
+    if (filteredFonts.length === 0) {
+      setActiveIndex(-1)
+      return
+    }
+
+    setActiveIndex(normalizedQuery ? 0 : selectedIndex >= 0 ? selectedIndex : 0)
+  }, [filteredFonts.length, normalizedQuery, open, selectedIndex])
 
   React.useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && loadedCount < filteredFonts.length) {
-          loadMore()
+    if (!open) {
+      return
+    }
+
+    const list = listRef.current
+    if (!list) {
+      return
+    }
+
+    const targetIndex = normalizedQuery
+      ? 0
+      : selectedIndex >= 0
+        ? selectedIndex
+        : 0
+
+    const maxScroll = Math.max(0, totalHeight - LIST_HEIGHT)
+    const nextScroll = Math.min(
+      Math.max(
+        0,
+        targetIndex * ITEM_HEIGHT - LIST_HEIGHT / 2 + ITEM_HEIGHT / 2
+      ),
+      maxScroll
+    )
+
+    list.scrollTop = nextScroll
+    setScrollTop(nextScroll)
+  }, [normalizedQuery, open, selectedIndex, totalHeight])
+
+  React.useEffect(() => {
+    if (!open || activeIndex < 0) {
+      return
+    }
+
+    const list = listRef.current
+    if (!list) {
+      return
+    }
+
+    const itemTop = activeIndex * ITEM_HEIGHT
+    const itemBottom = itemTop + ITEM_HEIGHT
+    const viewportTop = list.scrollTop
+    const viewportBottom = viewportTop + LIST_HEIGHT
+
+    if (itemTop < viewportTop) {
+      list.scrollTop = itemTop
+      setScrollTop(itemTop)
+      return
+    }
+
+    if (itemBottom > viewportBottom) {
+      const nextScroll = itemBottom - LIST_HEIGHT
+      list.scrollTop = nextScroll
+      setScrollTop(nextScroll)
+    }
+  }, [activeIndex, open])
+
+  const handleKeyDown = React.useCallback(
+    (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (filteredFonts.length === 0) {
+        if (event.key === "Escape") {
+          closePopover()
         }
-      },
-      {
-        root: null,
-        rootMargin: "100px",
-        threshold: 0.1,
+        return
       }
-    )
 
-    const currentSentinel = sentinelRef.current
-    if (currentSentinel) {
-      observer.observe(currentSentinel)
-    }
-
-    return () => {
-      if (currentSentinel) {
-        observer.unobserve(currentSentinel)
+      if (event.key === "ArrowDown") {
+        event.preventDefault()
+        setActiveIndex((current) =>
+          Math.min(current + 1, filteredFonts.length - 1)
+        )
+        return
       }
-      observer.disconnect()
-    }
-  }, [loadMore, filteredFonts.length, loadedCount])
+
+      if (event.key === "ArrowUp") {
+        event.preventDefault()
+        setActiveIndex((current) => Math.max(current - 1, 0))
+        return
+      }
+
+      if (event.key === "Enter") {
+        event.preventDefault()
+        const font = filteredFonts[activeIndex]
+        if (font) {
+          selectFont(font.family)
+        }
+        return
+      }
+
+      if (event.key === "Escape") {
+        closePopover()
+      }
+    },
+    [activeIndex, closePopover, filteredFonts, selectFont]
+  )
 
   return (
     <Popover
       open={open}
-      onOpenChange={(open) => {
-        setOpen(open)
-        if (!open) {
-          setLoadedCount(PAGE_SIZE)
-          setSearchQuery("")
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen)
+        if (!nextOpen) {
+          resetState()
         }
       }}
     >
@@ -98,10 +209,11 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-label="Select font family"
           className="bg-background hover:bg-background border-input w-full justify-between px-3 font-normal outline-offset-0 outline-none focus-visible:outline-[3px]"
         >
           <span className={cn("truncate", !value && "text-muted-foreground")}>
-            {value || "Select font family"}
+            {value ? `${selectedFontNumber}. ${value}` : "Select font family"}
           </span>
           <ChevronDownIcon
             size={16}
@@ -114,37 +226,85 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
         className="border-input !z-10 w-full min-w-[var(--radix-popper-anchor-width)] p-0"
         align="start"
       >
-        <Command shouldFilter={false}>
-          <CommandInput
-            placeholder={`Search from ${ALL_FONTS.length} fonts...`}
-            onValueChange={setSearchQuery}
-          />
-          <CommandList>
-            <CommandEmpty>No font found.</CommandEmpty>
-            <CommandGroup>
-              {visibleFonts.map((font) => (
-                <CommandItem
-                  key={font.family}
-                  value={font.family}
-                  onSelect={(currentValue) => {
-                    onValueChange(currentValue)
-                    setOpen(false)
-                    setLoadedCount(PAGE_SIZE)
-                    setSearchQuery("")
-                  }}
-                >
-                  {font.family}
-                  {value === font.family && (
-                    <CheckIcon size={16} className="ml-auto" />
-                  )}
-                </CommandItem>
-              ))}
-              {loadedCount < filteredFonts.length && (
-                <div ref={sentinelRef} key={`sentinel-${loadedCount}`} />
-              )}
-            </CommandGroup>
-          </CommandList>
-        </Command>
+        <div className="border-b px-3 py-3">
+          <div className="relative">
+            <SearchIcon
+              size={16}
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
+            />
+            <Input
+              autoFocus
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={`Search from ${FONT_OPTIONS.length} fonts...`}
+              aria-controls={listboxId}
+              aria-activedescendant={
+                activeIndex >= 0
+                  ? `${listboxId}-option-${activeIndex}`
+                  : undefined
+              }
+              className="pl-9"
+            />
+          </div>
+          <p className="text-muted-foreground mt-2 text-xs">
+            {filteredFonts.length === FONT_OPTIONS.length
+              ? `${FONT_OPTIONS.length} fonts available`
+              : `${filteredFonts.length} matching fonts`}
+          </p>
+        </div>
+
+        {filteredFonts.length === 0 ? (
+          <div className="text-muted-foreground px-3 py-6 text-center text-sm">
+            No font found.
+          </div>
+        ) : (
+          <div
+            ref={listRef}
+            id={listboxId}
+            role="listbox"
+            aria-label="Font families"
+            className="max-h-80 overflow-y-auto"
+            onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+          >
+            <div
+              className="relative"
+              style={{ height: totalHeight || ITEM_HEIGHT }}
+            >
+              {visibleFonts.map((font, index) => {
+                const itemIndex = startIndex + index
+                const isActive = itemIndex === activeIndex
+                const isSelected = value === font.family
+
+                return (
+                  <button
+                    key={font.family}
+                    id={`${listboxId}-option-${itemIndex}`}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => selectFont(font.family)}
+                    onMouseEnter={() => setActiveIndex(itemIndex)}
+                    className={cn(
+                      "absolute inset-x-0 flex items-center gap-3 px-3 text-left text-sm transition-colors",
+                      isSelected && "bg-accent text-accent-foreground",
+                      !isSelected && isActive && "bg-accent/60"
+                    )}
+                    style={{
+                      top: itemIndex * ITEM_HEIGHT,
+                      height: ITEM_HEIGHT,
+                    }}
+                  >
+                    <span className="truncate">{itemIndex + 1}. {font.family}</span>
+                    {isSelected && (
+                      <CheckIcon size={16} className="ml-auto shrink-0" />
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   )

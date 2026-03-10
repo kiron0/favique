@@ -25,6 +25,12 @@ import { Installation } from "@/components/installation"
 import { EmojiCard } from "./emoji-card"
 import { EmojiFavicon } from "./emoji-favicon"
 
+const steps = [
+  "Pick a category of emojis",
+  "Choose the emoji you want to use",
+  "Generate and download the favicon files",
+] as const
+
 export function Emoji() {
   const [emojis, setEmojis] = React.useState<EmojiProps[]>([])
   const [data, setData] = React.useState<{
@@ -112,8 +118,10 @@ export function Emoji() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        title="Favicon Generator / Generate from Emoji"
+        label="Favicon Generator"
+        title="Generate a favicon from emoji."
         description="Choose from hundreds of emojis to create your favicon. Emoji images from the emoji-picker-react."
+        steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
         <div className="mx-4 flex-col space-y-8 xl:mx-0">

@@ -69,8 +69,14 @@ export default function Page() {
       />
       <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
         <Banner
-          title="Tutorials"
-          description="Learn how to create a favicon for your website, what it is, and why it's important."
+          label="Tutorials"
+          title="Learn what a favicon is and why it matters."
+          description="Understand what favicons do, where they appear, and why they are part of a complete web presence."
+          steps={[
+            "Understand what a favicon is",
+            "Learn where it appears across browsers and devices",
+            "Use that context before creating your own",
+          ]}
         />
         <div className="mx-auto w-full max-w-7xl space-y-20">
           <div className="mx-4 flex-col space-y-12 xl:mx-0">

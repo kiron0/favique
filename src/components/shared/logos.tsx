@@ -64,6 +64,12 @@ const DEFAULT_VALUES: LogoFormSchema = {
   logoRoundness: 15,
 }
 
+const steps = [
+  "Configure the logo text and layout",
+  "Adjust colors, typography, and roundness",
+  "Download the generated logo assets",
+] as const
+
 export function Logos() {
   const [files, setFiles] = React.useState<{
     img: string | null
@@ -314,8 +320,10 @@ export function Logos() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        title="Logo Generator"
+        label="Logo Generator"
+        title="Generate a logo in multiple export formats."
         description="Generate a logo by configuring the settings below. Download your logo in a variety of layouts and formats."
+        steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl">
         <div className="mx-4 flex-col space-y-8 xl:mx-0">

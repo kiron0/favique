@@ -70,8 +70,14 @@ export default function Page() {
       />
       <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
         <Banner
-          title="Tutorials"
-          description="Learn how to add a favicon to your website in ICO format."
+          label="Tutorials"
+          title="Install a favicon using ICO format."
+          description="Follow the steps for adding a traditional `.ico` favicon to your website correctly."
+          steps={[
+            "Upload the generated favicon files",
+            "Add the ICO link tag to your site",
+            "Verify the browser is loading the new icon",
+          ]}
         />
         <div className="mx-auto w-full max-w-7xl space-y-20">
           <div className="mx-4 flex-col space-y-12 xl:mx-0">

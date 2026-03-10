@@ -70,8 +70,14 @@ export default function Page() {
       />
       <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
         <Banner
-          title="Tutorials"
-          description="Learn how to add a favicon to your website in PNG format."
+          label="Tutorials"
+          title="Install a favicon using PNG format."
+          description="Follow the steps for adding PNG favicon assets to your website correctly."
+          steps={[
+            "Upload the PNG favicon files",
+            "Add the PNG link tags to your site",
+            "Confirm the browser is using the new assets",
+          ]}
         />
         <div className="mx-auto w-full max-w-7xl space-y-20">
           <div className="mx-4 flex-col space-y-12 xl:mx-0">

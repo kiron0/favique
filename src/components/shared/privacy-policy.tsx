@@ -4,12 +4,20 @@ import { siteConfig } from "@/config"
 
 import { Banner } from "@/components/banner"
 
+const steps = [
+  "Review what information is collected",
+  "Check which third-party services are used",
+  "Read this page again if policies change",
+] as const
+
 export function PrivacyPolicy() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        title="Privacy Policy"
+        label="Privacy Policy"
+        title="Understand how privacy is handled on this site."
         description="This privacy policy outlines how we handle your data and privacy when using our website."
+        steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
         <div className="mx-4 flex-col space-y-12 xl:mx-0">

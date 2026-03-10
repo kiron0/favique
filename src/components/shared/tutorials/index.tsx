@@ -34,12 +34,20 @@ const tutorials = [
   },
 ]
 
+const steps = [
+  "Choose the tutorial that matches your setup",
+  "Follow the installation instructions carefully",
+  "Apply the favicon files to your website",
+] as const
+
 export function Tutorials() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        title="Tutorials"
+        label="Tutorials"
+        title="Learn how favicon files work and how to install them."
         description="Want to learn how to install a favicon on your website? Interested in how the .ico format works? We've created easy, but comprehensive tutorials!"
+        steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
         <div className="mx-4 flex-col space-y-12 xl:mx-0">

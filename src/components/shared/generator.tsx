@@ -37,6 +37,12 @@ import { CustomImage } from "@/components/custom-image"
 import { FontsSelection } from "@/components/fonts-selection"
 import { Installation } from "@/components/installation"
 
+const steps = [
+  "Enter the text you want to use",
+  "Adjust fonts, colors, and roundness",
+  "Download the generated favicon pack",
+] as const
+
 export function Generator() {
   const [wantToAddSiteName, setWantToAddSiteName] = React.useState(false)
   const [manifest, setManifest] = React.useState({
@@ -58,8 +64,10 @@ export function Generator() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        title="Favicon Generator / Generate from Text"
+        label="Favicon Generator"
+        title="Generate a favicon from text."
         description="Quickly generate your favicon from text by selecting the text, fonts, and colors. Download your favicon in the most up-to-date formats."
+        steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
         {img && (

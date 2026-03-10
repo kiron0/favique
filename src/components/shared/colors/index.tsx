@@ -86,6 +86,12 @@ const QUICK_COLORS = [
   { label: "Rose", hex: "#E11D48" },
 ] as const
 
+const steps = [
+  "Enter a color in any supported format",
+  "Switch between HEX, RGB, HSL, and OKLCH",
+  "Copy the output you need for your project",
+] as const
+
 function parseInputToHex(text: string, inputType: Format): string | undefined {
   const trimmed = text.trim()
   if (!trimmed) return undefined
@@ -290,8 +296,10 @@ export function Colors() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        title="Color Converter / Formats"
-        description="Convert colors between HEX, RGB, HSL, and OKLCH formats."
+        label="Color Converter"
+        title="Convert colors between common formats."
+        description="Work with HEX, RGB, HSL, and OKLCH values in one place, with live preview and copyable output."
+        steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
         <div className="mx-3 xl:mx-0">

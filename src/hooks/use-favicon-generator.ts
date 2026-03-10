@@ -150,7 +150,7 @@ export function useFaviconGenerator(
       name: manifest?.name,
       short_name: manifest?.short_name,
     })
-    zip.file("site.webmanifest", JSON.stringify(manifestJson, null, 2))
+    zip.file("manifest.webmanifest", JSON.stringify(manifestJson, null, 2))
 
     const readmeText = `# Favicon Pack\n\nThis is a favicon pack generated using Favium.\n\n## How to use\n\n1. Unzip the package.\n2. Upload the favicon files to your website.\n3. Update your HTML to link to the new favicons.\n`
 
