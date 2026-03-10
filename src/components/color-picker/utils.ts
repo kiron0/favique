@@ -16,6 +16,17 @@ function parseToRgb(hexOrStr: string): Rgb | null {
   return color && color.mode === "rgb" ? (color as Rgb) : null
 }
 
+function wrapColorFunction(
+  fnName: "rgb" | "hsl" | "oklch",
+  value: string
+): string {
+  const trimmed = value.trim()
+  if (!trimmed) return trimmed
+  return trimmed.toLowerCase().startsWith(`${fnName}(`)
+    ? trimmed
+    : `${fnName}(${trimmed})`
+}
+
 export function hexToRgb(
   hex: string
 ): [number, number, number, number?] | null {
@@ -94,7 +105,7 @@ export function parseHexString(hexStr: string): string | null {
 export function parseRgbString(
   str: string
 ): [number, number, number, number?] | null {
-  const c = parseToRgb(str)
+  const c = parseToRgb(wrapColorFunction("rgb", str))
   if (!c) return null
   const { r, g, b, alpha } = c
   const tuple: [number, number, number, number?] = [
@@ -107,14 +118,14 @@ export function parseRgbString(
 }
 
 export function parseHslString(str: string): [number, number, number] | null {
-  const color = parse(str)
+  const color = parse(wrapColorFunction("hsl", str))
   if (!color || color.mode !== "hsl") return null
   const { h = 0, s = 0, l = 0 } = color as Hsl
   return [h, s, l]
 }
 
 export function parseOklchString(str: string): [number, number, number] | null {
-  const color = parse(`oklch(${str})`)
+  const color = parse(wrapColorFunction("oklch", str))
   if (!color || color.mode !== "oklch") return null
   const { l = 0, c = 0, h = 0 } = color as Oklch
   return [l, c, h]
