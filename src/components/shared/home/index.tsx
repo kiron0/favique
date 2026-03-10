@@ -9,7 +9,7 @@ import { Banner } from "@/components/banner"
 import { CustomImage } from "@/components/custom-image"
 import { Resources } from "@/components/shared/resources"
 
-interface MenuItem {
+interface Tool {
   name: string
   path: string
   img: string
@@ -18,7 +18,7 @@ interface MenuItem {
   cta: string
 }
 
-const menuItems: MenuItem[] = [
+const tools: Tool[] = [
   {
     name: "Image",
     path: "/converter",
@@ -143,7 +143,7 @@ export function Home() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {menuItems.map((item) => (
+            {tools.map((item) => (
               <Link
                 key={item.name}
                 href={item.path as Route}

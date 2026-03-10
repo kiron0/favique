@@ -2,60 +2,85 @@
 
 import { Route } from "next"
 import Link from "next/link"
+import { ArrowRightIcon } from "lucide-react"
 
 const resources = [
   {
     title: "What is a favicon?",
     description:
-      "What is a favicon, why do I need one, and how can I generate one?",
+      "Learn what a favicon is, why it matters, and how to generate one.",
     link: "/tutorials/what-is-a-favicon",
+    tag: "Overview",
   },
   {
     title: "Install: favicon.ico",
-    description:
-      "How to install your favicon.ico file on your website. And how to use it as a shortcut icon.",
+    description: "Add a traditional `.ico` favicon to your website correctly.",
     link: "/tutorials/how-to-add-a-favicon-to-a-website-ico-format",
+    tag: "Install",
   },
   {
     title: "Install: favicon.png",
     description:
-      "How to install your favicon.png file on your website. And how to use it as a shortcut icon.",
+      "Use a `.png` favicon when your setup prefers modern image assets.",
     link: "/tutorials/how-to-add-a-favicon-to-a-website-png-format",
+    tag: "Install",
   },
   {
     title: "SquareSpace Favicon",
     description:
-      "How do I add a custom favicon to my SquareSpace website? And how to use it as a shortcut icon.",
+      "Follow a focused guide for adding a favicon to a SquareSpace site.",
     link: "/tutorials/square-space-favicon",
+    tag: "Platform",
   },
   {
     title: "Logo Generator",
     description:
-      "Generate a logo by configuring the settings below. Download your logo in a variety of layouts and formats.",
+      "Generate a logo in multiple layouts before exporting your favicon.",
     link: "/logos",
+    tag: "Tool",
   },
-]
+] as const
 
 export function Resources() {
   return (
-    <div className="space-y-6">
-      <h1 className="text-xl font-bold md:text-2xl">Resources</h1>
+    <section className="w-full space-y-6">
+      <div className="space-y-2">
+        <p className="text-muted-foreground text-xs font-semibold tracking-[0.16em] uppercase">
+          Resources
+        </p>
+        <h2 className="text-2xl font-bold md:text-3xl">Helpful next steps</h2>
+        <p className="text-muted-foreground max-w-2xl text-sm md:text-base">
+          Use these guides and supporting tools when you need help beyond the
+          generator itself.
+        </p>
+      </div>
+
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {resources.map((item, i) => (
+        {resources.map((item) => (
           <Link
-            key={i}
+            key={item.link}
             href={item.link as Route}
-            className="flex flex-col items-center overflow-hidden rounded-xl border shadow-sm transition-shadow duration-300 hover:shadow-md"
+            className="group bg-background hover:bg-muted/20 flex h-full flex-col justify-between rounded-[24px] border p-5 transition-colors"
           >
-            <div className="flex flex-col justify-center gap-2 p-4">
-              <h2 className="text-lg font-semibold">{item.title}</h2>
-              <p className="text-muted-foreground text-sm">
-                {item.description}
-              </p>
+            <div className="space-y-3">
+              <span className="text-muted-foreground inline-flex rounded-full border px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase">
+                {item.tag}
+              </span>
+              <div className="space-y-2">
+                <h3 className="text-lg font-semibold">{item.title}</h3>
+                <p className="text-muted-foreground text-sm leading-6">
+                  {item.description}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex items-center justify-between gap-4 border-t pt-4">
+              <span className="text-sm font-medium">Open resource</span>
+              <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
             </div>
           </Link>
         ))}
       </div>
-    </div>
+    </section>
   )
 }
