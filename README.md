@@ -31,9 +31,11 @@ Favique is a modern favicon generator that allows you to create a complete favic
    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
    <link rel="manifest" href="/manifest.webmanifest" />
+   <meta name="msapplication-TileImage" content="/mstile-150x150.png" />
    ```
 
 ## Author
+
 - **Toufiq Hasan Kiron**
   [Portfolio](https://kiron.dev) | [Twitter](https://twitter.com/hashtagkiron)
 

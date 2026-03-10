@@ -46,7 +46,7 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
     setIsLoading(true)
 
     try {
-      generateBundle({
+      await generateBundle({
         canvas: canvasRef.current,
         image: img,
       })

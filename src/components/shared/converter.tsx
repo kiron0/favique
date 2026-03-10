@@ -46,6 +46,7 @@ const deliverables = [
   "favicon-16x16.png",
   "favicon-32x32.png",
   "apple-touch-icon.png",
+  "mstile-150x150.png",
   "manifest.webmanifest",
 ] as const
 

@@ -7,23 +7,35 @@ import { ScrollArea } from "./ui/scroll-area"
 
 const links = [
   {
+    tag: "link",
     rel: "apple-touch-icon",
     sizes: "180x180",
     href: "/apple-touch-icon.png",
   },
   {
+    tag: "link",
     rel: "icon",
     type: "image/png",
     sizes: "32x32",
     href: "/favicon-32x32.png",
   },
   {
+    tag: "link",
     rel: "icon",
     type: "image/png",
     sizes: "16x16",
     href: "/favicon-16x16.png",
   },
-  { rel: "manifest", href: "/manifest.webmanifest" },
+  {
+    tag: "link",
+    rel: "manifest",
+    href: "/manifest.webmanifest",
+  },
+  {
+    tag: "meta",
+    name: "msapplication-TileImage",
+    content: "/mstile-150x150.png",
+  },
 ]
 
 export function Installation() {
@@ -58,20 +70,26 @@ export function Installation() {
         <div className="absolute top-2 right-2">
           <CopyButton
             content={links
-              .map((link) => {
-                return `<link ${Object.entries(link)
+              .map((entry) => {
+                return `<${entry.tag} ${Object.entries(entry)
+                  .filter(([key]) => key !== "tag")
                   .map(([key, value]) => `${key}="${value}"`)
                   .join(" ")} />`
               })
               .join("")}
           />
         </div>
-        {links.map((link) => (
-          <code key={link.href} className="block truncate text-sm">
-            &lt;link{" "}
-            {Object.entries(link).map(([key, value]) => {
-              return `${key}="${value}" `
-            })}
+        {links.map((entry) => (
+          <code
+            key={`${entry.tag}-${entry.href || entry.name}`}
+            className="block truncate text-sm"
+          >
+            &lt;{entry.tag}{" "}
+            {Object.entries(entry)
+              .filter(([key]) => key !== "tag")
+              .map(([key, value]) => {
+                return `${key}="${value}" `
+              })}
             /&gt;
           </code>
         ))}

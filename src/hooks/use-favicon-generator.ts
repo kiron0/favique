@@ -68,7 +68,7 @@ export function useFaviconGenerator(
     setLoading(true)
 
     try {
-      generateBundle({
+      await generateBundle({
         canvas,
         manifest,
       })
@@ -132,8 +132,9 @@ export function useFaviconGenerator(
     const bundle = favicon.bundle()
 
     sizes.forEach(({ name, size }) => {
-      const dataUrl = bundle[`png${size}` as keyof typeof bundle]
+      const dataUrl = bundle.pngs[size]
       if (!dataUrl) return
+
       const base64Data = dataUrl.split(",")[1]
       zip.file(name, base64Data, { base64: true })
     })
