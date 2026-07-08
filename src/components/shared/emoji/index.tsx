@@ -100,20 +100,15 @@ export function Emoji() {
   )
 
   const [selectedGroup, setSelectedGroup] = React.useState<string>("")
-
-  React.useEffect(() => {
-    if (groupFilters.length > 0 && !selectedGroup) {
-      setSelectedGroup(groupFilters[0].val)
-    }
-  }, [groupFilters, selectedGroup])
+  const selectedGroupValue = selectedGroup || groupFilters[0]?.val || ""
 
   const filteredEmojis = React.useMemo(() => {
-    if (!selectedGroup) return []
+    if (!selectedGroupValue) return []
     return emojis.filter((emoji) => {
       const group = emoji.group?.toString()
-      return group === selectedGroup
+      return group === selectedGroupValue
     }) as EmojiProps[]
-  }, [selectedGroup, emojis])
+  }, [selectedGroupValue, emojis])
 
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
@@ -159,7 +154,10 @@ export function Emoji() {
                 Loading categories...
               </div>
             ) : (
-              <Select onValueChange={setSelectedGroup} value={selectedGroup}>
+              <Select
+                onValueChange={setSelectedGroup}
+                value={selectedGroupValue}
+              >
                 <SelectTrigger className="w-full capitalize md:w-md">
                   <SelectValue
                     placeholder="Select an emoji group"

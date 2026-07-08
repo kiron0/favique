@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { saveAs } from "file-saver"
 import JSZip from "jszip"
 import { Loader2Icon, ShuffleIcon } from "lucide-react"
-import { useForm, UseFormReturn } from "react-hook-form"
+import { useForm, UseFormReturn, useWatch } from "react-hook-form"
 import { useDebouncedCallback } from "use-debounce"
 
 import { LogoFormSchema, logoFormSchema } from "@/lib/schema"
@@ -85,8 +85,12 @@ export function Logos() {
     resolver: zodResolver(logoFormSchema),
     defaultValues: DEFAULT_VALUES,
   }) as UseFormReturn<LogoFormSchema>
-
-  const selectedFontFamily = form.watch("fontFamily")
+  const formValues = useWatch({ control: form.control })
+  const hasSyncedFormValues = React.useRef(false)
+  const selectedFontFamily = useWatch({
+    control: form.control,
+    name: "fontFamily",
+  })
 
   const fontVariants = React.useMemo(
     () =>
@@ -149,7 +153,7 @@ export function Logos() {
       zip.file(`${imgName}.svg`, files.svg)
 
       const zipBlob = await zip.generateAsync({ type: "blob" })
-      saveAs(zipBlob, `${siteConfig.name}-logo-${Date.now()}.zip`)
+      saveAs(zipBlob, `${siteConfig.name}-logo.zip`)
       setLoading(false)
     } catch (error) {
       console.log(error)
@@ -311,11 +315,18 @@ export function Logos() {
     if (typeof window === "undefined") return
 
     updateCanvas()
-    const subscription = form.watch(() => {
-      debouncedUpdateCanvas()
-    })
-    return () => subscription.unsubscribe()
-  }, [form, updateCanvas, debouncedUpdateCanvas])
+  }, [updateCanvas])
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return
+
+    if (!hasSyncedFormValues.current) {
+      hasSyncedFormValues.current = true
+      return
+    }
+
+    debouncedUpdateCanvas()
+  }, [debouncedUpdateCanvas, formValues])
 
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">

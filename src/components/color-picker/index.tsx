@@ -48,13 +48,24 @@ function ColorPicker({
   const [inputType, setInputType] = React.useState<
     "hex" | "rgb" | "hsl" | "oklch"
   >("hex")
-  const [inputText, setInputText] = React.useState<string>(
-    getInputValue("hex", value) || ""
-  )
+  const [draftText, setDraftText] = React.useState<string | null>(null)
+  const inputText = draftText ?? (getInputValue(inputType, value) || "")
 
-  React.useEffect(() => {
-    setInputText(getInputValue(inputType, value) || "")
-  }, [value, inputType])
+  const setInputText = React.useCallback((nextValue: string) => {
+    setDraftText(nextValue)
+  }, [])
+
+  const resetInputText = React.useCallback(() => {
+    setDraftText(null)
+  }, [])
+
+  const updateInputType = React.useCallback(
+    (nextType: "hex" | "rgb" | "hsl" | "oklch") => {
+      setInputType(nextType)
+      resetInputText()
+    },
+    [resetInputText]
+  )
 
   const parseToHex = React.useCallback(
     (text: string): string | undefined => {
@@ -88,6 +99,7 @@ function ColorPicker({
   const commitInputIfValid = React.useCallback(() => {
     const hex = parseToHex(inputText)
     if (hex) {
+      resetInputText()
       onChange?.(hex)
     } else {
       notifyError({
@@ -95,7 +107,7 @@ function ColorPicker({
         description: `'${inputText}' is not a valid color for the selected format.`,
       })
     }
-  }, [inputText, parseToHex, onChange])
+  }, [inputText, parseToHex, onChange, resetInputText])
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value
@@ -124,15 +136,18 @@ function ColorPicker({
         <div className="flex flex-col gap-4 p-4">
           <HexColorPicker
             color={value}
-            onChange={(newColor) => onChange?.(newColor)}
+            onChange={(newColor) => {
+              resetInputText()
+              onChange?.(newColor)
+            }}
             aria-disabled={disabled}
             className="min-w-full"
           />
           <div className="flex items-center gap-2">
             <Select
-              defaultValue={inputType}
+              value={inputType}
               onValueChange={(value) =>
-                setInputType(value as "hex" | "rgb" | "hsl" | "oklch")
+                updateInputType(value as "hex" | "rgb" | "hsl" | "oklch")
               }
               disabled={disabled}
             >

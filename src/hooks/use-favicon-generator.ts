@@ -8,7 +8,7 @@ import {
 } from "favium"
 import { saveAs } from "file-saver"
 import JSZip from "jszip"
-import { useForm, UseFormReturn } from "react-hook-form"
+import { useForm, UseFormReturn, useWatch } from "react-hook-form"
 import { useDebouncedCallback } from "use-debounce"
 
 import { textIconFormSchema, TextIconFormSchema } from "@/lib/schema"
@@ -43,9 +43,16 @@ export function useFaviconGenerator(
     resolver: zodResolver(textIconFormSchema),
     defaultValues: DEFAULT_VALUES,
   }) as UseFormReturn<TextIconFormSchema>
-
-  const selectedFontFamily = form.watch("fontFamily")
-  const fontWeight = form.watch("fontWeight")
+  const formValues = useWatch({ control: form.control })
+  const hasSyncedFormValues = React.useRef(false)
+  const selectedFontFamily = useWatch({
+    control: form.control,
+    name: "fontFamily",
+  })
+  const fontWeight = useWatch({
+    control: form.control,
+    name: "fontWeight",
+  })
 
   const fontVariants = React.useMemo(
     () =>
@@ -207,12 +214,19 @@ export function useFaviconGenerator(
   React.useEffect(() => {
     if (typeof window !== "undefined" && canvasRef.current) {
       updateCanvas()
-      const subscription = form.watch(() => {
-        debouncedUpdateCanvas()
-      })
-      return () => subscription.unsubscribe()
     }
-  }, [canvasRef, form, updateCanvas, debouncedUpdateCanvas])
+  }, [canvasRef, updateCanvas])
+
+  React.useEffect(() => {
+    if (typeof window === "undefined" || !canvasRef.current) return
+
+    if (!hasSyncedFormValues.current) {
+      hasSyncedFormValues.current = true
+      return
+    }
+
+    debouncedUpdateCanvas()
+  }, [canvasRef, debouncedUpdateCanvas, formValues])
 
   return {
     img,

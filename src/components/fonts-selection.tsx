@@ -32,7 +32,7 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
   const [open, setOpen] = React.useState(false)
   const [searchQuery, setSearchQuery] = React.useState("")
   const [scrollTop, setScrollTop] = React.useState(0)
-  const [activeIndex, setActiveIndex] = React.useState(-1)
+  const [manualActiveIndex, setManualActiveIndex] = React.useState(-1)
 
   const deferredQuery = React.useDeferredValue(searchQuery)
   const listRef = React.useRef<HTMLDivElement | null>(null)
@@ -69,7 +69,7 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
   const resetState = React.useCallback(() => {
     setSearchQuery("")
     setScrollTop(0)
-    setActiveIndex(-1)
+    setManualActiveIndex(-1)
   }, [])
 
   const closePopover = React.useCallback(() => {
@@ -85,18 +85,17 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
     [closePopover, onValueChange]
   )
 
-  React.useEffect(() => {
-    if (!open) {
-      return
+  const activeIndex = React.useMemo(() => {
+    if (!open || filteredFonts.length === 0) {
+      return -1
     }
 
-    if (filteredFonts.length === 0) {
-      setActiveIndex(-1)
-      return
+    if (manualActiveIndex >= 0 && manualActiveIndex < filteredFonts.length) {
+      return manualActiveIndex
     }
 
-    setActiveIndex(normalizedQuery ? 0 : selectedIndex >= 0 ? selectedIndex : 0)
-  }, [filteredFonts.length, normalizedQuery, open, selectedIndex])
+    return normalizedQuery ? 0 : selectedIndex >= 0 ? selectedIndex : 0
+  }, [filteredFonts.length, manualActiveIndex, normalizedQuery, open, selectedIndex])
 
   React.useEffect(() => {
     if (!open) {
@@ -166,7 +165,7 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
 
       if (event.key === "ArrowDown") {
         event.preventDefault()
-        setActiveIndex((current) =>
+        setManualActiveIndex((current) =>
           Math.min(current + 1, filteredFonts.length - 1)
         )
         return
@@ -174,7 +173,7 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
 
       if (event.key === "ArrowUp") {
         event.preventDefault()
-        setActiveIndex((current) => Math.max(current - 1, 0))
+        setManualActiveIndex((current) => Math.max(current - 1, 0))
         return
       }
 
@@ -235,7 +234,10 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
             <Input
               autoFocus
               value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
+              onChange={(event) => {
+                setSearchQuery(event.target.value)
+                setManualActiveIndex(-1)
+              }}
               onKeyDown={handleKeyDown}
               placeholder={`Search from ${FONT_OPTIONS.length} fonts...`}
               aria-controls={listboxId}
@@ -284,7 +286,7 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => selectFont(font.family)}
-                    onMouseEnter={() => setActiveIndex(itemIndex)}
+                    onMouseEnter={() => setManualActiveIndex(itemIndex)}
                     className={cn(
                       "absolute inset-x-0 flex items-center gap-3 px-3 text-left text-sm transition-colors",
                       isSelected && "bg-accent text-accent-foreground",
