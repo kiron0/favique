@@ -1,7 +1,5 @@
 "use client"
 
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { CopyButton } from "@/components/copy-button"
 
 interface CopyableFieldProps {
@@ -18,17 +16,27 @@ export function CopyableField({
   copyMessage,
 }: CopyableFieldProps) {
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </Label>
-      <div className="relative">
-        <Input id={id} readOnly value={value} className="pr-10 font-mono" />
+    <div
+      id={id}
+      className="bg-muted/30 space-y-3 rounded-xl border p-4 shadow-sm transition-colors"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1">
+          <p className="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
+            {label}
+          </p>
+          <p className="text-foreground text-sm">Ready for copy</p>
+        </div>
         {value && (
-          <div className="absolute top-1/2 right-2 -translate-y-1/2">
+          <div className="shrink-0">
             <CopyButton content={value} copyMessage={copyMessage} />
           </div>
         )}
+      </div>
+      <div className="bg-background rounded-lg border px-3 py-4">
+        <code className="block break-all text-sm leading-6 font-mono">
+          {value}
+        </code>
       </div>
     </div>
   )
