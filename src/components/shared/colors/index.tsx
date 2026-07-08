@@ -314,7 +314,7 @@ export function Colors() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
+              <div className="grid gap-6 lg:grid-cols-2">
                 <div className="space-y-6">
                   <div className="space-y-2">
                     <Label
@@ -421,13 +421,10 @@ export function Colors() {
                   </div>
 
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center justify-between">
                       <Label className="text-sm font-medium">
                         Quick Examples
                       </Label>
-                      <span className="text-muted-foreground font-mono text-xs">
-                        {formatDetails.example}
-                      </span>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {QUICK_COLORS.map((color) => (
@@ -435,7 +432,6 @@ export function Colors() {
                           key={color.hex}
                           type="button"
                           variant="outline"
-                          className="gap-3 pr-3"
                           onClick={() => applyHexToCurrentFormat(color.hex)}
                         >
                           <span
