@@ -36,6 +36,7 @@ interface ColorPickerProps {
   onChange?: (value: string) => void
   disabled?: boolean
   className?: string
+  showValueLabel?: boolean
 }
 
 function ColorPicker({
@@ -43,6 +44,7 @@ function ColorPicker({
   onChange,
   disabled = false,
   className,
+  showValueLabel = true,
 }: ColorPickerProps) {
   const [open, setOpen] = React.useState(false)
   const [inputType, setInputType] = React.useState<
@@ -127,9 +129,11 @@ function ColorPicker({
           disabled={disabled}
           aria-label={`Select color, current color is ${value}`}
         >
-          <span className="absolute inset-0 flex items-center justify-center font-semibold uppercase">
-            {value}
-          </span>
+          {showValueLabel && (
+            <span className="absolute inset-0 flex items-center justify-center font-semibold uppercase">
+              {value}
+            </span>
+          )}
         </button>
       </PopoverTrigger>
       <PopoverContent className="z-40 w-[var(--radix-popover-trigger-width)] p-0">

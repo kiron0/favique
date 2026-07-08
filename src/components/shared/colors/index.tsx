@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ShuffleIcon } from "lucide-react"
+import { AlertCircle, CheckCircle2, ShuffleIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -13,18 +13,10 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Banner } from "@/components/banner"
 import { ColorPicker } from "@/components/color-picker"
 import {
   getInputValue,
-  hexToRgb,
   hslToRgb,
   oklabToRgb,
   oklchToOklab,
@@ -35,10 +27,12 @@ import {
   rgbToHex,
 } from "@/components/color-picker/utils"
 import { notifyError, notifySuccess } from "@/components/toast"
+import { cn } from "@/lib/utils"
 
 import { CopyableField } from "./copyable-field"
 
 type Format = "hex" | "rgb" | "hsl" | "oklch"
+type ValidationState = "empty" | "valid" | "invalid"
 
 const DEFAULT_HEX = "#FFFFFF"
 
@@ -46,34 +40,44 @@ const FORMAT_DETAILS: Record<
   Format,
   {
     label: string
+    description: string
     placeholder: string
     example: string
     syntax: string
+    tokens: readonly string[]
   }
 > = {
   hex: {
     label: "HEX",
+    description: "Best for design handoff, tokens, quick copy.",
     placeholder: "#FFFFFF",
     example: "#0F172A",
     syntax: "a hex color like #FFFFFF or #FFF",
+    tokens: ["#RGB", "#RRGGBB", "#RRGGBBAA"],
   },
   rgb: {
     label: "RGB",
+    description: "Good for runtime values, canvas, dynamic UI.",
     placeholder: "255 255 255",
     example: "15 23 42",
     syntax: "three RGB values like 255 255 255 or rgb(255 255 255)",
+    tokens: ["R 0-255", "G 0-255", "B 0-255", "Alpha optional"],
   },
   hsl: {
     label: "HSL",
+    description: "Nice for tweaking hue, saturation, lightness.",
     placeholder: "0.0 0.0% 100.0%",
     example: "222 47.4% 11.2%",
     syntax: "hue, saturation, and lightness like 222 47.4% 11.2%",
+    tokens: ["Hue any deg", "Sat 0-100%", "Light 0-100%"],
   },
   oklch: {
     label: "OKLCH",
+    description: "Perceptual format for modern design systems.",
     placeholder: "1.0000 0.0000 0.00",
     example: "0.257 0.046 262.3",
     syntax: "lightness, chroma, and hue like 0.257 0.046 262.3",
+    tokens: ["L 0-1", "C >= 0", "H 0-360"],
   },
 }
 
@@ -91,6 +95,175 @@ const steps = [
   "Switch between HEX, RGB, HSL, and OKLCH",
   "Copy the output you need for your project",
 ] as const
+
+const FORMAT_SUGGESTIONS: Record<Format, readonly string[]> = {
+  hex: ["#0F172A", "#FFFFFF", "#E11D48"],
+  rgb: ["15 23 42", "255 255 255", "225 29 72"],
+  hsl: ["222 47.4% 11.2%", "0 0% 100%", "343 77.2% 49.8%"],
+  oklch: ["0.257 0.046 262.3", "1.0000 0.0000 0.00", "0.5777 0.2292 23.54"],
+}
+
+function parseNumericParts(text: string): number[] {
+  return (text.match(/-?\d*\.?\d+/g) ?? [])
+    .map((part) => Number(part))
+    .filter((part) => Number.isFinite(part))
+}
+
+function sanitizeInputForFormat(text: string, inputType: Format): string {
+  if (!text) return text
+
+  if (inputType === "hex") {
+    const raw = text.trim().replace(/[^#\da-f]/gi, "")
+    const body = raw.replace(/#/g, "").toUpperCase().slice(0, 8)
+    return body ? `#${body}` : raw.startsWith("#") ? "#" : ""
+  }
+
+  if (inputType === "rgb") {
+    return text
+      .replace(/rgba?\(/gi, "")
+      .replace(/[),/]/g, " ")
+      .replace(/\s+/g, " ")
+      .trimStart()
+  }
+
+  if (inputType === "hsl") {
+    return text
+      .replace(/hsla?\(/gi, "")
+      .replace(/[),/]/g, " ")
+      .replace(/\s+/g, " ")
+      .trimStart()
+  }
+
+  return text
+    .replace(/oklch\(/gi, "")
+    .replace(/[),/]/g, " ")
+    .replace(/\s+/g, " ")
+    .trimStart()
+}
+
+function validateColorInput(
+  text: string,
+  inputType: Format,
+  normalizedValue?: string
+): { state: ValidationState; message: string } {
+  const trimmed = text.trim()
+  if (!trimmed) {
+    return {
+      state: "empty",
+      message: `Enter ${FORMAT_DETAILS[inputType].label} input. Example: ${FORMAT_DETAILS[inputType].example}.`,
+    }
+  }
+
+  if (inputType === "hex") {
+    if (!trimmed.startsWith("#")) {
+      return {
+        state: "invalid",
+        message: "HEX should start with #.",
+      }
+    }
+
+    if (!/^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(trimmed)) {
+      return {
+        state: "invalid",
+        message: "HEX accepts 3, 4, 6, 8 digits only.",
+      }
+    }
+  }
+
+  if (inputType === "rgb") {
+    const values = parseNumericParts(trimmed)
+    if (values.length < 3 || values.length > 4) {
+      return {
+        state: "invalid",
+        message: "RGB needs 3 channels. Optional 4th = alpha.",
+      }
+    }
+
+    const [r, g, b, alpha] = values
+    if ([r, g, b].some((value) => value < 0 || value > 255)) {
+      return {
+        state: "invalid",
+        message: "RGB channels must stay between 0 and 255.",
+      }
+    }
+    if (alpha !== undefined && (alpha < 0 || alpha > 255)) {
+      return {
+        state: "invalid",
+        message: "RGB alpha must stay between 0 and 255.",
+      }
+    }
+  }
+
+  if (inputType === "hsl") {
+    const values = parseNumericParts(trimmed)
+    if (values.length !== 3) {
+      return {
+        state: "invalid",
+        message: "HSL needs hue, saturation, lightness.",
+      }
+    }
+    if (!trimmed.includes("%")) {
+      return {
+        state: "invalid",
+        message: "HSL saturation, lightness should include %.",
+      }
+    }
+    if (values[1] < 0 || values[1] > 100 || values[2] < 0 || values[2] > 100) {
+      return {
+        state: "invalid",
+        message: "HSL saturation, lightness must stay between 0% and 100%.",
+      }
+    }
+  }
+
+  if (inputType === "oklch") {
+    const values = parseNumericParts(trimmed)
+    if (values.length !== 3) {
+      return {
+        state: "invalid",
+        message: "OKLCH needs lightness, chroma, hue.",
+      }
+    }
+    const [L, C, H] = values
+    if (L < 0 || L > 1) {
+      return {
+        state: "invalid",
+        message: "OKLCH lightness must stay between 0 and 1.",
+      }
+    }
+    if (C < 0) {
+      return {
+        state: "invalid",
+        message: "OKLCH chroma cannot be negative.",
+      }
+    }
+    if (H < 0 || H > 360) {
+      return {
+        state: "invalid",
+        message: "OKLCH hue must stay between 0 and 360.",
+      }
+    }
+  }
+
+  if (!normalizedValue) {
+    return {
+      state: "invalid",
+      message: `Expected ${FORMAT_DETAILS[inputType].syntax}.`,
+    }
+  }
+
+  if (trimmed !== normalizedValue) {
+    return {
+      state: "valid",
+      message: `Valid ${FORMAT_DETAILS[inputType].label}. Press Enter to normalize spacing/format.`,
+    }
+  }
+
+  return {
+    state: "valid",
+    message: `Valid ${FORMAT_DETAILS[inputType].label}. Format clean.`,
+  }
+}
 
 function parseInputToHex(text: string, inputType: Format): string | undefined {
   const trimmed = text.trim()
@@ -140,22 +313,6 @@ function parseColorFromAnyFormat(text: string): string | undefined {
   )
 }
 
-function getReadableTextColor(hex: string): string {
-  const rgb = hexToRgb(hex)
-  if (!rgb) return "#111827"
-
-  const [r, g, b] = rgb
-  const [red, green, blue] = [r, g, b].map((value) => {
-    const channel = value / 255
-    return channel <= 0.03928
-      ? channel / 12.92
-      : ((channel + 0.055) / 1.055) ** 2.4
-  })
-
-  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
-  return luminance > 0.45 ? "#111827" : "#FFFFFF"
-}
-
 export function Colors() {
   const [inputType, setInputType] = React.useState<Format>("hex")
   const [inputText, setInputText] = React.useState<string>(DEFAULT_HEX)
@@ -200,15 +357,22 @@ export function Colors() {
   const hslDisplay = hslStr ? `hsl(${hslStr})` : ""
   const oklchDisplay = oklchStr ? `oklch(${oklchStr})` : ""
 
-  const previewTextColor = React.useMemo(
-    () => (hex ? getReadableTextColor(hex) : "#111827"),
-    [hex]
+  const normalizedInput = React.useMemo(
+    () => (hex ? getInputValue(inputType, hex) : undefined),
+    [hex, inputType]
   )
-  const helperText = !inputText.trim()
-    ? `Enter ${formatDetails.label} input. Example: ${formatDetails.example}.`
-    : isValid
-      ? `Valid ${formatDetails.label} color. Switch formats, paste a new value, or fine-tune it with the picker.`
-      : `Expected ${formatDetails.syntax}. Example: ${formatDetails.example}.`
+  const validation = React.useMemo(
+    () => validateColorInput(inputText, inputType, normalizedInput),
+    [inputText, inputType, normalizedInput]
+  )
+  const inputSuggestions = FORMAT_SUGGESTIONS[inputType]
+
+  const handleInputChange = React.useCallback(
+    (value: string) => {
+      setInputText(sanitizeInputForFormat(value, inputType))
+    },
+    [inputType]
+  )
 
   const handleFormatChange = (nextType: string) => {
     const format = nextType as Format
@@ -288,10 +452,10 @@ export function Colors() {
   }, [formatDetails.label, inputType])
 
   const handleInputBlur = React.useCallback(() => {
-    if (hex) {
+    if (hex && validation.state === "valid") {
       setInputText(getInputValue(inputType, hex))
     }
-  }, [hex, inputType])
+  }, [hex, inputType, validation.state])
 
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
@@ -314,175 +478,212 @@ export function Colors() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="grid gap-6 lg:grid-cols-2">
-                <div className="space-y-6">
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor="input-format"
-                      className="text-sm font-medium"
-                    >
-                      Input Format
-                    </Label>
-                    <Select
-                      value={inputType}
-                      onValueChange={handleFormatChange}
-                    >
-                      <SelectTrigger id="input-format" className="w-full">
-                        <SelectValue placeholder="Select format" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="hex">HEX</SelectItem>
-                        <SelectItem value="rgb">RGB</SelectItem>
-                        <SelectItem value="hsl">HSL</SelectItem>
-                        <SelectItem value="oklch">OKLCH</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <p className="text-muted-foreground text-xs">
-                      Switching formats keeps the same color and rewrites the
-                      input for the selected format when possible.
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor="color-input"
-                      className="text-sm font-medium"
-                    >
-                      Color Value
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="color-input"
-                        type="text"
-                        value={inputText}
-                        onChange={(e) => setInputText(e.target.value)}
-                        onBlur={handleInputBlur}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") {
-                            e.preventDefault()
-                            handleNormalize()
-                          }
-                        }}
-                        className="w-full pr-10 font-mono"
-                        placeholder={formatDetails.placeholder}
-                        spellCheck={false}
-                        autoComplete="off"
-                        aria-invalid={
-                          !isValid && inputText.trim() ? true : undefined
-                        }
-                      />
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant="ghost"
-                        onClick={handleRandom}
-                        className="absolute top-1/2 right-1 -translate-y-1/2 opacity-50 hover:opacity-100"
-                        aria-label="Random color"
-                        title="Random color"
-                      >
-                        <ShuffleIcon className="size-4" />
-                      </Button>
-                    </div>
-                    <p
-                      className={
-                        !inputText.trim()
-                          ? "text-muted-foreground text-xs"
-                          : isValid
-                            ? "text-xs text-emerald-600 dark:text-emerald-400"
-                            : "text-destructive text-xs"
-                      }
-                    >
-                      {helperText}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handlePaste}
-                    >
-                      Paste
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleNormalize}
-                    >
-                      Format value
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleReset}
-                    >
-                      Reset
-                    </Button>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
+              <div className="space-y-6">
+                <div className="space-y-3">
+                    <div className="space-y-1">
                       <Label className="text-sm font-medium">
-                        Quick Examples
+                        Input Format
                       </Label>
+                      <p className="text-muted-foreground text-xs">
+                        Pick format. Same color preserved on switch.
+                      </p>
                     </div>
-                    <div className="flex flex-wrap gap-2">
-                      {QUICK_COLORS.map((color) => (
-                        <Button
-                          key={color.hex}
-                          type="button"
-                          variant="outline"
-                          onClick={() => applyHexToCurrentFormat(color.hex)}
-                        >
-                          <span
-                            className="h-4 w-4 rounded-full border"
-                            style={{ backgroundColor: color.hex }}
-                            aria-hidden="true"
-                          />
-                          {color.label}
-                        </Button>
-                      ))}
+                    <div className="grid grid-cols-2 gap-3">
+                      {(Object.entries(FORMAT_DETAILS) as [Format, (typeof FORMAT_DETAILS)[Format]][]).map(
+                        ([format, details]) => {
+                          const active = format === inputType
+                          return (
+                            <button
+                              key={format}
+                              type="button"
+                              onClick={() => handleFormatChange(format)}
+                              className={cn(
+                                "rounded-2xl border p-4 text-left transition-all",
+                                active
+                                  ? "border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2"
+                                  : "bg-muted/30 hover:border-primary/40 hover:bg-muted/60"
+                              )}
+                              aria-pressed={active}
+                            >
+                              <div className="flex items-center justify-between gap-3">
+                                <span className="text-sm font-semibold">
+                                  {details.label}
+                                </span>
+                                <span
+                                  className={cn(
+                                    "h-2.5 w-2.5 rounded-full",
+                                    active ? "bg-primary" : "bg-muted-foreground/30"
+                                  )}
+                                  aria-hidden="true"
+                                />
+                              </div>
+                              <p className="text-muted-foreground mt-2 text-xs leading-5">
+                                {details.description}
+                              </p>
+                            </button>
+                          )
+                        }
+                      )}
                     </div>
                   </div>
-                </div>
 
-                <div className="bg-muted/30 space-y-4 rounded-xl border p-4">
-                  <div className="space-y-2">
-                    <Label
-                      htmlFor="project-color-picker"
-                      className="text-sm font-medium"
-                    >
-                      Quick Picker
-                    </Label>
-                    <div id="project-color-picker">
+                <div className="from-background to-muted/30 space-y-4 rounded-2xl border bg-linear-to-br p-4 sm:p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <Label
+                          htmlFor="color-input"
+                          className="text-sm font-medium"
+                        >
+                          Color Value
+                        </Label>
+                        <p className="text-muted-foreground text-xs">
+                          {formatDetails.syntax}
+                        </p>
+                      </div>
+                      <div
+                        className={cn(
+                          "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium",
+                          validation.state === "valid" &&
+                            "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+                          validation.state === "invalid" &&
+                            "bg-destructive/10 text-destructive",
+                          validation.state === "empty" &&
+                            "bg-muted text-muted-foreground"
+                        )}
+                      >
+                        {validation.state === "valid" ? (
+                          <CheckCircle2 className="size-3.5" />
+                        ) : validation.state === "invalid" ? (
+                          <AlertCircle className="size-3.5" />
+                        ) : (
+                          <span className="bg-muted-foreground/50 size-2 rounded-full" />
+                        )}
+                        <span>
+                          {validation.state === "valid"
+                            ? "Valid"
+                            : validation.state === "invalid"
+                              ? "Needs fix"
+                              : "Waiting"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-3 sm:flex-row">
                       <ColorPicker
                         value={hex ?? DEFAULT_HEX}
                         onChange={applyHexToCurrentFormat}
+                        showValueLabel={false}
+                        className="h-14 w-full rounded-2xl shadow-inner sm:w-16"
                       />
+                      <div className="relative flex-1">
+                        <Input
+                          id="color-input"
+                          type="text"
+                          value={inputText}
+                          onChange={(e) => handleInputChange(e.target.value)}
+                          onBlur={handleInputBlur}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault()
+                              handleNormalize()
+                            }
+                          }}
+                          onPaste={(e) => {
+                            const pasted = e.clipboardData.getData("text")
+                            if (!pasted) return
+                            e.preventDefault()
+                            handleInputChange(pasted)
+                          }}
+                          className="h-14 rounded-2xl pr-12 font-mono text-base shadow-sm"
+                          placeholder={formatDetails.placeholder}
+                          spellCheck={false}
+                          autoComplete="off"
+                          list={`color-input-suggestions-${inputType}`}
+                          aria-invalid={
+                            validation.state === "invalid" ? true : undefined
+                          }
+                        />
+                        <datalist id={`color-input-suggestions-${inputType}`}>
+                          {inputSuggestions.map((value) => (
+                            <option key={value} value={value} />
+                          ))}
+                        </datalist>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          onClick={handleRandom}
+                          className="absolute top-1/2 right-2 h-10 w-10 -translate-y-1/2 rounded-xl"
+                          aria-label="Random color"
+                          title="Random color"
+                        >
+                          <ShuffleIcon className="size-4" />
+                        </Button>
+                      </div>
                     </div>
-                    <p className="text-muted-foreground text-xs">
-                      Use the shared project picker for fast visual adjustments.
+
+                    <div className="flex flex-wrap gap-2">
+                      {formatDetails.tokens.map((token) => (
+                        <span
+                          key={token}
+                          className="bg-background text-muted-foreground rounded-full border px-2.5 py-1 text-[11px]"
+                        >
+                          {token}
+                        </span>
+                      ))}
+                    </div>
+
+                    <p
+                      className={cn(
+                        "text-xs leading-5",
+                        validation.state === "valid" &&
+                          "text-emerald-600 dark:text-emerald-400",
+                        validation.state === "invalid" && "text-destructive",
+                        validation.state === "empty" && "text-muted-foreground"
+                      )}
+                    >
+                      {validation.message}
                     </p>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Preview</Label>
-                    <div
-                      className="border-input flex h-28 w-full items-center justify-center rounded-lg border shadow-sm transition-colors"
-                      style={{
-                        backgroundColor: hex ?? "#F8FAFC",
-                        color: previewTextColor,
-                      }}
-                      title={hex ?? "No valid color yet"}
-                    >
-                      <span className="px-3 text-center font-semibold">
-                        {hex ?? "Waiting for a valid color"}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground text-xs">
-                      Suggested foreground:{" "}
-                      <span className="font-mono">{previewTextColor}</span>
-                    </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" onClick={handlePaste}>
+                    Paste
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleNormalize}
+                  >
+                    Format value
+                  </Button>
+                  <Button type="button" variant="outline" onClick={handleReset}>
+                    Reset
+                  </Button>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-sm font-medium">
+                      Quick Examples
+                    </Label>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {QUICK_COLORS.map((color) => (
+                      <Button
+                        key={color.hex}
+                        type="button"
+                        variant="outline"
+                        onClick={() => applyHexToCurrentFormat(color.hex)}
+                      >
+                        <span
+                          className="h-4 w-4 rounded-full border"
+                          style={{ backgroundColor: color.hex }}
+                          aria-hidden="true"
+                        />
+                        {color.label}
+                      </Button>
+                    ))}
                   </div>
                 </div>
               </div>
