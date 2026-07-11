@@ -3,6 +3,7 @@
 import * as React from "react"
 import { AlertCircle, CheckCircle2, ShuffleIcon } from "lucide-react"
 
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -27,7 +28,6 @@ import {
   rgbToHex,
 } from "@/components/color-picker/utils"
 import { notifyError, notifySuccess } from "@/components/toast"
-import { cn } from "@/lib/utils"
 
 import { CopyableField } from "./copyable-field"
 
@@ -480,57 +480,61 @@ export function Colors() {
             <CardContent className="space-y-6">
               <div className="space-y-6">
                 <div className="space-y-3">
-                    <div className="space-y-1">
-                      <Label className="text-sm font-medium">
-                        Input Format
-                      </Label>
-                      <p className="text-muted-foreground text-xs">
-                        Pick format. Same color preserved on switch.
-                      </p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      {(Object.entries(FORMAT_DETAILS) as [Format, (typeof FORMAT_DETAILS)[Format]][]).map(
-                        ([format, details]) => {
-                          const active = format === inputType
-                          return (
-                            <button
-                              key={format}
-                              type="button"
-                              onClick={() => handleFormatChange(format)}
-                              className={cn(
-                                "rounded-2xl border p-4 text-left transition-all",
-                                active
-                                  ? "border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2"
-                                  : "bg-muted/30 hover:border-primary/40 hover:bg-muted/60"
-                              )}
-                              aria-pressed={active}
-                            >
-                              <div className="flex items-center justify-between gap-3">
-                                <span className="text-sm font-semibold">
-                                  {details.label}
-                                </span>
-                                <span
-                                  className={cn(
-                                    "h-2.5 w-2.5 rounded-full",
-                                    active ? "bg-primary" : "bg-muted-foreground/30"
-                                  )}
-                                  aria-hidden="true"
-                                />
-                              </div>
-                              <p className="text-muted-foreground mt-2 text-xs leading-5">
-                                {details.description}
-                              </p>
-                            </button>
-                          )
-                        }
-                      )}
-                    </div>
+                  <div className="space-y-1">
+                    <Label className="text-sm font-medium">Input Format</Label>
+                    <p className="text-muted-foreground text-xs">
+                      Pick format. Same color preserved on switch.
+                    </p>
                   </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {(
+                      Object.entries(FORMAT_DETAILS) as [
+                        Format,
+                        (typeof FORMAT_DETAILS)[Format],
+                      ][]
+                    ).map(([format, details]) => {
+                      const active = format === inputType
+                      return (
+                        <button
+                          key={format}
+                          type="button"
+                          onClick={() => handleFormatChange(format)}
+                          className={cn(
+                            "rounded-2xl border p-4 text-left transition-all",
+                            active
+                              ? "border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2"
+                              : "bg-muted/30 hover:border-primary/40 hover:bg-muted/60"
+                          )}
+                          aria-pressed={active}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <span className="text-sm font-semibold">
+                              {details.label}
+                            </span>
+                            <span
+                              className={cn(
+                                "h-2.5 w-2.5 rounded-full",
+                                active ? "bg-primary" : "bg-muted-foreground/30"
+                              )}
+                              aria-hidden="true"
+                            />
+                          </div>
+                          <p className="text-muted-foreground mt-2 text-xs leading-5">
+                            {details.description}
+                          </p>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
 
-                <div className="from-background to-muted/30 space-y-5 rounded-2xl border bg-linear-to-br p-4 sm:p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <Label htmlFor="color-input" className="text-sm font-medium">
+                <div className="bg-muted/20 rounded-2xl border p-4 sm:p-5">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <Label
+                        htmlFor="color-input"
+                        className="text-sm font-medium"
+                      >
                         Color Value
                       </Label>
                       <p className="text-muted-foreground text-xs">
@@ -539,7 +543,7 @@ export function Colors() {
                     </div>
                     <div
                       className={cn(
-                        "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium",
+                        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
                         validation.state === "valid" &&
                           "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
                         validation.state === "invalid" &&
@@ -565,89 +569,91 @@ export function Colors() {
                     </div>
                   </div>
 
-                  <div className="grid gap-4 w-full lg:grid-cols-[320px_minmax(0,1fr)] lg:items-center">
-                    <div className="space-y-2">
+                  <div className="mt-4 grid min-w-0 gap-2 sm:grid-cols-[minmax(0,3fr)_minmax(220px,2fr)]">
+                    <div className="min-w-0">
                       <ColorPicker
                         value={hex ?? DEFAULT_HEX}
                         onChange={applyHexToCurrentFormat}
                         showValueLabel={false}
-                        className="h-24 w-full rounded-2xl border-0 shadow-inner"
+                        className="h-14 w-full rounded-xl border shadow-sm"
                       />
-                      <p className="text-muted-foreground px-1 text-xs">
-                        Click preview to open picker.
-                      </p>
                     </div>
 
-                    <div className="space-y-3">
-                      <div className="relative w-full">
-                        <Input
-                          id="color-input"
-                          type="text"
-                          value={inputText}
-                          onChange={(e) => handleInputChange(e.target.value)}
-                          onBlur={handleInputBlur}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") {
-                              e.preventDefault()
-                              handleNormalize()
-                            }
-                          }}
-                          onPaste={(e) => {
-                            const pasted = e.clipboardData.getData("text")
-                            if (!pasted) return
+                    <div className="relative min-w-0">
+                      <Input
+                        id="color-input"
+                        type="text"
+                        value={inputText}
+                        onChange={(e) => handleInputChange(e.target.value)}
+                        onBlur={handleInputBlur}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
                             e.preventDefault()
-                            handleInputChange(pasted)
-                          }}
-                          className="h-14 rounded-[1.25rem] pr-12 font-mono text-base shadow-sm"
-                          placeholder={formatDetails.placeholder}
-                          spellCheck={false}
-                          autoComplete="off"
-                          list={`color-input-suggestions-${inputType}`}
-                          aria-invalid={
-                            validation.state === "invalid" ? true : undefined
+                            handleNormalize()
                           }
-                        />
-                        <datalist id={`color-input-suggestions-${inputType}`}>
-                          {inputSuggestions.map((value) => (
-                            <option key={value} value={value} />
-                          ))}
-                        </datalist>
-                        <Button
-                          type="button"
-                          size="icon"
-                          variant="ghost"
-                          onClick={handleRandom}
-                          className="absolute top-1/2 right-2 h-10 w-10 -translate-y-1/2 rounded-xl"
-                          aria-label="Random color"
-                          title="Random color"
-                        >
-                          <ShuffleIcon className="size-4" />
-                        </Button>
-                      </div>
+                        }}
+                        onPaste={(e) => {
+                          const pasted = e.clipboardData.getData("text")
+                          if (!pasted) return
+                          e.preventDefault()
+                          handleInputChange(pasted)
+                        }}
+                        className="h-14 rounded-xl pr-12 font-mono text-base shadow-sm"
+                        placeholder={formatDetails.placeholder}
+                        spellCheck={false}
+                        autoComplete="off"
+                        list={`color-input-suggestions-${inputType}`}
+                        aria-invalid={
+                          validation.state === "invalid" ? true : undefined
+                        }
+                      />
+                      <datalist id={`color-input-suggestions-${inputType}`}>
+                        {inputSuggestions.map((value) => (
+                          <option key={value} value={value} />
+                        ))}
+                      </datalist>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={handleRandom}
+                        className="absolute top-1/2 right-2 size-10 -translate-y-1/2 rounded-lg"
+                        aria-label="Random color"
+                        title="Random color"
+                      >
+                        <ShuffleIcon className="size-4" />
+                      </Button>
+                    </div>
+                  </div>
 
-                      <div className="flex flex-wrap gap-2">
+                  <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <p
+                      aria-live="polite"
+                      className={cn(
+                        "min-h-4 text-xs",
+                        validation.state === "valid" &&
+                          "text-emerald-600 dark:text-emerald-400",
+                        validation.state === "invalid" && "text-destructive",
+                        validation.state === "empty" && "text-muted-foreground"
+                      )}
+                    >
+                      {validation.message}
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5 sm:justify-end">
+                      <div
+                        className="flex flex-wrap gap-1.5"
+                        aria-label="Accepted value parts"
+                      >
                         {formatDetails.tokens.map((token) => (
                           <span
                             key={token}
-                            className="bg-background text-muted-foreground rounded-full border px-2.5 py-1 text-[11px]"
+                            className="bg-background/80 text-muted-foreground rounded-md border px-2 py-0.5 font-mono text-[11px]"
                           >
                             {token}
                           </span>
                         ))}
                       </div>
-
-                      <p
-                        className={cn(
-                          "text-xs lg:-mt-2",
-                          validation.state === "valid" &&
-                            "text-emerald-600 dark:text-emerald-400",
-                          validation.state === "invalid" && "text-destructive",
-                          validation.state === "empty" &&
-                            "text-muted-foreground"
-                        )}
-                      >
-                        {validation.message}
-                      </p>
                     </div>
                   </div>
                 </div>
