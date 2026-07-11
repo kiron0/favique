@@ -1,8 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { menuItems } from "@/utils/menu"
 import { siteConfig } from "@/config"
+import { menuItems } from "@/utils/menu"
 
 import { Logo } from "@/components/logo"
 

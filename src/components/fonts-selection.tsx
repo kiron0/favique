@@ -95,7 +95,13 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
     }
 
     return normalizedQuery ? 0 : selectedIndex >= 0 ? selectedIndex : 0
-  }, [filteredFonts.length, manualActiveIndex, normalizedQuery, open, selectedIndex])
+  }, [
+    filteredFonts.length,
+    manualActiveIndex,
+    normalizedQuery,
+    open,
+    selectedIndex,
+  ])
 
   React.useEffect(() => {
     if (!open) {
@@ -297,7 +303,9 @@ export function FontsSelection({ value, onValueChange }: FontsSelectionProps) {
                       height: ITEM_HEIGHT,
                     }}
                   >
-                    <span className="truncate">{itemIndex + 1}. {font.family}</span>
+                    <span className="truncate">
+                      {itemIndex + 1}. {font.family}
+                    </span>
                     {isSelected && (
                       <CheckIcon size={16} className="ml-auto shrink-0" />
                     )}

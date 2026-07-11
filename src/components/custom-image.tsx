@@ -4,8 +4,10 @@ import Image, { ImageProps } from "next/image"
 
 import { cn } from "@/lib/utils"
 
-interface CustomImageProps
-  extends Omit<ImageProps, "className" | "draggable" | "onContextMenu"> {
+interface CustomImageProps extends Omit<
+  ImageProps,
+  "className" | "draggable" | "onContextMenu"
+> {
   className?: string
 }
 

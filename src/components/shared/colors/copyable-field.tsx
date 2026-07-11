@@ -34,7 +34,7 @@ export function CopyableField({
         )}
       </div>
       <div className="bg-background rounded-lg border px-3 py-4">
-        <code className="block break-all text-sm leading-6 font-mono">
+        <code className="block font-mono text-sm leading-6 break-all">
           {value}
         </code>
       </div>

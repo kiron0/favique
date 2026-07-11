@@ -4,8 +4,8 @@ import { Route } from "next"
 import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
-import { Banner } from "@/components/banner"
 import { Button } from "@/components/ui/button"
+import { Banner } from "@/components/banner"
 import { CustomImage } from "@/components/custom-image"
 import { Resources } from "@/components/shared/resources"
 
