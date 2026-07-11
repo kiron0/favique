@@ -289,30 +289,6 @@ function parseInputToHex(text: string, inputType: Format): string | undefined {
   return rgbToHex(rgb[0], rgb[1], rgb[2])
 }
 
-function parseColorFromAnyFormat(text: string): string | undefined {
-  return (
-    parseHexString(text) ||
-    (() => {
-      const rgb = parseRgbString(text)
-      return rgb ? rgbToHex(rgb[0], rgb[1], rgb[2], rgb[3]) : undefined
-    })() ||
-    (() => {
-      const hsl = parseHslString(text)
-      if (!hsl) return undefined
-      const rgb = hslToRgb(hsl[0], hsl[1], hsl[2])
-      return rgbToHex(rgb[0], rgb[1], rgb[2])
-    })() ||
-    (() => {
-      const oklch = parseOklchString(text)
-      if (!oklch) return undefined
-      const [L, C, H] = oklch
-      const [L_ok, a, b] = oklchToOklab(L, C, H)
-      const rgb = oklabToRgb(L_ok, a, b)
-      return rgbToHex(rgb[0], rgb[1], rgb[2])
-    })()
-  )
-}
-
 export function Colors() {
   const [inputType, setInputType] = React.useState<Format>("hex")
   const [inputText, setInputText] = React.useState<string>(DEFAULT_HEX)
@@ -407,49 +383,6 @@ export function Colors() {
     setInputType("hex")
     setInputText(DEFAULT_HEX)
   }, [])
-
-  const handlePaste = React.useCallback(async () => {
-    if (!navigator.clipboard?.readText) {
-      notifyError({
-        title: "Clipboard unavailable",
-        description: "Your browser does not allow clipboard reading here.",
-      })
-      return
-    }
-
-    try {
-      const rawText = (await navigator.clipboard.readText()).trim()
-      if (!rawText) {
-        notifyError({
-          title: "Clipboard is empty",
-          description: "Copy a color value first, then try again.",
-        })
-        return
-      }
-
-      const nextHex = parseColorFromAnyFormat(rawText)
-      if (!nextHex) {
-        setInputText(rawText)
-        notifyError({
-          title: "Unsupported color",
-          description:
-            "Clipboard text was pasted, but it could not be parsed as HEX, RGB, HSL, or OKLCH.",
-        })
-        return
-      }
-
-      setInputText(getInputValue(inputType, nextHex))
-      notifySuccess({
-        title: "Pasted",
-        description: `Color pasted as ${formatDetails.label}.`,
-      })
-    } catch {
-      notifyError({
-        title: "Paste failed",
-        description: "Clipboard access was blocked. Paste manually if needed.",
-      })
-    }
-  }, [formatDetails.label, inputType])
 
   const handleInputBlur = React.useCallback(() => {
     if (hex && validation.state === "valid") {
@@ -569,17 +502,18 @@ export function Colors() {
                     </div>
                   </div>
 
-                  <div className="mt-4 grid min-w-0 gap-2 sm:grid-cols-[minmax(0,3fr)_minmax(220px,2fr)]">
-                    <div className="min-w-0">
+                  <div className="mt-4 grid min-w-0 gap-2 sm:flex sm:items-stretch">
+                    <div className="w-full sm:w-24 sm:shrink-0">
                       <ColorPicker
                         value={hex ?? DEFAULT_HEX}
                         onChange={applyHexToCurrentFormat}
                         showValueLabel={false}
                         className="h-14 w-full rounded-xl border shadow-sm"
+                        contentClassName="w-[min(20rem,calc(100vw-1.5rem))]"
                       />
                     </div>
 
-                    <div className="relative min-w-0">
+                    <div className="relative min-w-0 sm:flex-1">
                       <Input
                         id="color-input"
                         type="text"
@@ -591,12 +525,6 @@ export function Colors() {
                             e.preventDefault()
                             handleNormalize()
                           }
-                        }}
-                        onPaste={(e) => {
-                          const pasted = e.clipboardData.getData("text")
-                          if (!pasted) return
-                          e.preventDefault()
-                          handleInputChange(pasted)
                         }}
                         className="h-14 rounded-xl pr-12 font-mono text-base shadow-sm"
                         placeholder={formatDetails.placeholder}
@@ -659,9 +587,6 @@ export function Colors() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" variant="outline" onClick={handlePaste}>
-                    Paste
-                  </Button>
                   <Button
                     type="button"
                     variant="outline"

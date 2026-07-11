@@ -36,6 +36,7 @@ interface ColorPickerProps {
   onChange?: (value: string) => void
   disabled?: boolean
   className?: string
+  contentClassName?: string
   showValueLabel?: boolean
 }
 
@@ -44,6 +45,7 @@ function ColorPicker({
   onChange,
   disabled = false,
   className,
+  contentClassName,
   showValueLabel = true,
 }: ColorPickerProps) {
   const [open, setOpen] = React.useState(false)
@@ -136,7 +138,13 @@ function ColorPicker({
           )}
         </button>
       </PopoverTrigger>
-      <PopoverContent className="z-40 w-[var(--radix-popover-trigger-width)] p-0">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "z-40 w-[min(22rem,calc(100vw-2rem))] p-0",
+          contentClassName
+        )}
+      >
         <div className="flex flex-col gap-4 p-4">
           <HexColorPicker
             color={value}
