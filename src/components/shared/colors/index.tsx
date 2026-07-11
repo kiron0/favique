@@ -527,55 +527,59 @@ export function Colors() {
                     </div>
                   </div>
 
-                <div className="from-background to-muted/30 space-y-4 rounded-2xl border bg-linear-to-br p-4 sm:p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="space-y-1">
-                        <Label
-                          htmlFor="color-input"
-                          className="text-sm font-medium"
-                        >
-                          Color Value
-                        </Label>
-                        <p className="text-muted-foreground text-xs">
-                          {formatDetails.syntax}
-                        </p>
-                      </div>
-                      <div
-                        className={cn(
-                          "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium",
-                          validation.state === "valid" &&
-                            "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-                          validation.state === "invalid" &&
-                            "bg-destructive/10 text-destructive",
-                          validation.state === "empty" &&
-                            "bg-muted text-muted-foreground"
-                        )}
-                      >
-                        {validation.state === "valid" ? (
-                          <CheckCircle2 className="size-3.5" />
-                        ) : validation.state === "invalid" ? (
-                          <AlertCircle className="size-3.5" />
-                        ) : (
-                          <span className="bg-muted-foreground/50 size-2 rounded-full" />
-                        )}
-                        <span>
-                          {validation.state === "valid"
-                            ? "Valid"
-                            : validation.state === "invalid"
-                              ? "Needs fix"
-                              : "Waiting"}
-                        </span>
-                      </div>
+                <div className="from-background to-muted/30 space-y-5 rounded-2xl border bg-linear-to-br p-4 sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="color-input" className="text-sm font-medium">
+                        Color Value
+                      </Label>
+                      <p className="text-muted-foreground text-xs">
+                        {formatDetails.syntax}
+                      </p>
                     </div>
+                    <div
+                      className={cn(
+                        "inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-medium",
+                        validation.state === "valid" &&
+                          "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
+                        validation.state === "invalid" &&
+                          "bg-destructive/10 text-destructive",
+                        validation.state === "empty" &&
+                          "bg-muted text-muted-foreground"
+                      )}
+                    >
+                      {validation.state === "valid" ? (
+                        <CheckCircle2 className="size-3.5" />
+                      ) : validation.state === "invalid" ? (
+                        <AlertCircle className="size-3.5" />
+                      ) : (
+                        <span className="bg-muted-foreground/50 size-2 rounded-full" />
+                      )}
+                      <span>
+                        {validation.state === "valid"
+                          ? "Valid"
+                          : validation.state === "invalid"
+                            ? "Needs fix"
+                            : "Waiting"}
+                      </span>
+                    </div>
+                  </div>
 
-                    <div className="flex flex-col gap-3 sm:flex-row">
+                  <div className="grid gap-4 w-full lg:grid-cols-[320px_minmax(0,1fr)] lg:items-center">
+                    <div className="space-y-2">
                       <ColorPicker
                         value={hex ?? DEFAULT_HEX}
                         onChange={applyHexToCurrentFormat}
                         showValueLabel={false}
-                        className="h-14 w-full rounded-2xl shadow-inner sm:w-16"
+                        className="h-24 w-full rounded-2xl border-0 shadow-inner"
                       />
-                      <div className="relative flex-1">
+                      <p className="text-muted-foreground px-1 text-xs">
+                        Click preview to open picker.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="relative w-full">
                         <Input
                           id="color-input"
                           type="text"
@@ -594,7 +598,7 @@ export function Colors() {
                             e.preventDefault()
                             handleInputChange(pasted)
                           }}
-                          className="h-14 rounded-2xl pr-12 font-mono text-base shadow-sm"
+                          className="h-14 rounded-[1.25rem] pr-12 font-mono text-base shadow-sm"
                           placeholder={formatDetails.placeholder}
                           spellCheck={false}
                           autoComplete="off"
@@ -620,31 +624,33 @@ export function Colors() {
                           <ShuffleIcon className="size-4" />
                         </Button>
                       </div>
-                    </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {formatDetails.tokens.map((token) => (
-                        <span
-                          key={token}
-                          className="bg-background text-muted-foreground rounded-full border px-2.5 py-1 text-[11px]"
-                        >
-                          {token}
-                        </span>
-                      ))}
-                    </div>
+                      <div className="flex flex-wrap gap-2">
+                        {formatDetails.tokens.map((token) => (
+                          <span
+                            key={token}
+                            className="bg-background text-muted-foreground rounded-full border px-2.5 py-1 text-[11px]"
+                          >
+                            {token}
+                          </span>
+                        ))}
+                      </div>
 
-                    <p
-                      className={cn(
-                        "text-xs leading-5",
-                        validation.state === "valid" &&
-                          "text-emerald-600 dark:text-emerald-400",
-                        validation.state === "invalid" && "text-destructive",
-                        validation.state === "empty" && "text-muted-foreground"
-                      )}
-                    >
-                      {validation.message}
-                    </p>
+                      <p
+                        className={cn(
+                          "text-xs lg:-mt-2",
+                          validation.state === "valid" &&
+                            "text-emerald-600 dark:text-emerald-400",
+                          validation.state === "invalid" && "text-destructive",
+                          validation.state === "empty" &&
+                            "text-muted-foreground"
+                        )}
+                      >
+                        {validation.message}
+                      </p>
+                    </div>
                   </div>
+                </div>
 
                 <div className="flex flex-wrap gap-2">
                   <Button type="button" variant="outline" onClick={handlePaste}>
