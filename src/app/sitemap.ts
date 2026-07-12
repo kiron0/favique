@@ -8,7 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/image",
     "/emoji",
     "/og",
-    "/logo",
     "/colors",
     "/tutorials",
     "/tutorials/what-is-a-favicon",

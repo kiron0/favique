@@ -71,18 +71,7 @@ const ogSteps = [
   "Download the generated Open Graph assets",
 ] as const
 
-const logoSteps = [
-  "Enter logo text",
-  "Adjust colors, typography, and roundness",
-  "Download PNG and SVG logo assets",
-] as const
-
-interface BrandImageGeneratorProps {
-  mode?: "og" | "logo"
-}
-
-export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
-  const isLogo = mode === "logo"
+export function OgImageGenerator() {
   const [files, setFiles] = React.useState<{
     img: string | null
     svg: string | null
@@ -155,11 +144,10 @@ export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
           ?.url || "Unknown"
       const fontLicense = "Unknown"
       const fontTitle = fontInfo?.family || "Unknown"
-      const assetType = isLogo ? "logo" : "Open Graph image"
-      const fontText = `This ${assetType} was generated using the following font:\n\n- Font Title: ${fontTitle}\n- Font Author: ${fontAuthor}\n- Font Source: ${fontSource}\n- Font License: ${fontLicense}`
+      const fontText = `This Open Graph image was generated using the following font:\n\n- Font Title: ${fontTitle}\n- Font Author: ${fontAuthor}\n- Font Source: ${fontSource}\n- Font License: ${fontLicense}`
       zip.file("about.txt", fontText)
 
-      const imgName = isLogo ? "logo" : "og-image"
+      const imgName = "og-image"
 
       const imgBlob = await fetch(files.img).then((res) => res.blob())
 
@@ -170,12 +158,9 @@ export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
       const zipBlob = await zip.generateAsync({ type: "blob" })
       saveAs(zipBlob, `${siteConfig.name}-${imgName}.zip`)
     } catch (error) {
-      console.error(
-        `${isLogo ? "Logo" : "Open Graph image"} pack generation failed`,
-        error
-      )
+      console.error("Open Graph image pack generation failed", error)
       notifyError({
-        title: `Error generating ${isLogo ? "logo" : "Open Graph image"}`,
+        title: "Error generating Open Graph image",
         description:
           "The browser could not create the ZIP. Check storage access, then retry.",
       })
@@ -205,8 +190,8 @@ export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
       const ctx = canvas.getContext("2d")
       if (!ctx) return
 
-      const width = isLogo ? 512 : 500
-      const height = isLogo ? 512 : 300
+      const width = 500
+      const height = 300
       canvas.width = width * 2
       canvas.height = height * 2
       canvas.style.width = `${width}px`
@@ -214,46 +199,12 @@ export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
       ctx.scale(2, 2)
 
       ctx.clearRect(0, 0, width, height)
-      if (!isLogo) {
-        ctx.fillStyle = data.bannerBackgroundColor
-        ctx.fillRect(0, 0, width, height)
-      }
+      ctx.fillStyle = data.bannerBackgroundColor
+      ctx.fillRect(0, 0, width, height)
 
       await loadFonts({
         families: [data.fontFamily],
       })
-
-      if (isLogo) {
-        const padding = 32
-        const size = width - padding * 2
-        const cornerRadius = Math.min(data.logoRoundness * 2, size / 2)
-
-        drawRoundedRect(ctx, padding, padding, size, size, cornerRadius)
-        ctx.fillStyle = data.logoBackgroundColor
-        ctx.fill()
-
-        ctx.fillStyle = data.logoColor
-        let fontSize = Math.round(size * 0.55)
-        ctx.font = `${style} ${weight} ${fontSize}px ${data.fontFamily}`
-        const maxTextWidth = size * 0.78
-        const measuredWidth = ctx.measureText(data.logoText).width
-        if (measuredWidth > maxTextWidth) {
-          fontSize = Math.max(
-            24,
-            Math.floor(fontSize * (maxTextWidth / measuredWidth))
-          )
-          ctx.font = `${style} ${weight} ${fontSize}px ${data.fontFamily}`
-        }
-        ctx.textAlign = "center"
-        ctx.textBaseline = "middle"
-        ctx.fillText(data.logoText, width / 2, height / 2)
-
-        const exporter = new CanvasToSVG(canvas)
-        const svgData = exporter.toSVGWithFullScreen()
-        if (updateId !== canvasUpdateId.current) return
-        setFiles({ img: canvas.toDataURL("image/png"), svg: svgData })
-        return
-      }
 
       const paddingBetween = 20
       const { fontSize, logoRadius } = calculateSizes(
@@ -311,7 +262,7 @@ export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
     }
 
     await performUpdate()
-  }, [form, isLogo])
+  }, [form])
 
   const debouncedUpdateCanvas = useDebouncedCallback(updateCanvas, 150)
 
@@ -394,87 +345,75 @@ export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        label={isLogo ? "Logo Generator" : "Open Graph Image Generator"}
-        title={
-          isLogo
-            ? "Create a custom logo from text."
-            : "Create a branded social preview image."
-        }
-        description={
-          isLogo
-            ? "Customize text, colors, typography, and roundness. Export your logo as PNG and SVG."
-            : "Customize text, colors, typography, and roundness. Export your Open Graph image as PNG and SVG."
-        }
-        steps={[...(isLogo ? logoSteps : ogSteps)]}
+        label="Open Graph Image Generator"
+        title="Create a branded social preview image."
+        description="Customize text, colors, typography, and roundness. Export your Open Graph image as PNG and SVG."
+        steps={[...ogSteps]}
       />
       <div className="mx-auto w-full max-w-7xl">
         <div className="mx-4 flex-col space-y-8 xl:mx-0">
           <Card className="w-full border-none">
             <CardHeader>
               <CardTitle className="text-xl font-bold md:text-2xl">
-                {isLogo ? "Logo Generator" : "Open Graph Image Generator"}
+                Open Graph Image Generator
               </CardTitle>
               <CardDescription className="text-sm">
-                {isLogo
-                  ? "Configure your logo, then download it as PNG and SVG."
-                  : "Configure your social preview, then download it as PNG and SVG."}
+                Configure your social preview, then download it as PNG and SVG.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <Form {...form}>
                 <form
                   onSubmit={form.handleSubmit(onSubmit)}
-                  className="grid grid-cols-1 gap-8 lg:h-[32rem] lg:grid-cols-3 lg:items-stretch lg:overflow-hidden"
+                  className="grid grid-cols-1 gap-8 lg:h-128 lg:grid-cols-3 lg:items-stretch lg:overflow-hidden"
                 >
                   <ScrollArea className="order-2 lg:order-1 lg:h-full lg:min-h-0">
                     <div className="grid grid-cols-1 gap-6 pr-4 pb-1">
-                      {!isLogo && (
-                        <>
-                          <FormField
-                            control={form.control}
-                            name="bannerText"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Banner Text</FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="text"
-                                    placeholder="Banner Text"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={form.control}
-                            name="bannerColor"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Banner Color</FormLabel>
-                                <FormControl>
-                                  <ColorPicker {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={form.control}
-                            name="bannerBackgroundColor"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Banner Background Color</FormLabel>
-                                <FormControl>
-                                  <ColorPicker {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </>
-                      )}
+                      <>
+                        <FormField
+                          control={form.control}
+                          name="bannerText"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Banner Text</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="text"
+                                  placeholder="Banner Text"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="bannerColor"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Banner Color</FormLabel>
+                              <FormControl>
+                                <ColorPicker {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="bannerBackgroundColor"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Banner Background Color</FormLabel>
+                              <FormControl>
+                                <ColorPicker {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </>
                       <FormField
                         control={form.control}
                         name="logoText"
@@ -595,29 +534,17 @@ export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
                     </div>
                   </ScrollArea>
                   <div className="order-1 col-span-1 space-y-4 lg:order-2 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
-                    <div
-                      className={
-                        isLogo
-                          ? "mx-auto flex aspect-square w-full max-w-lg items-center justify-center overflow-hidden rounded-md border"
-                          : "flex w-full items-center justify-center overflow-hidden rounded-md border lg:min-h-0 lg:flex-1"
-                      }
-                    >
+                    <div className="flex w-full items-center justify-center overflow-hidden rounded-md border lg:min-h-0 lg:flex-1">
                       {files.svg ? (
                         <CustomImage
                           src={`data:image/svg+xml;base64,${btoa(files.svg)}`}
-                          alt={
-                            isLogo
-                              ? "Generated logo"
-                              : "Generated Open Graph image"
-                          }
+                          alt="Generated Open Graph image"
                           className="h-full w-full object-contain"
-                          width={isLogo ? 512 : 1000}
-                          height={isLogo ? 512 : 600}
+                          width={1000}
+                          height={600}
                         />
                       ) : (
-                        <div
-                          className={`flex h-full w-full items-center justify-center rounded-md border ${isLogo ? "aspect-square" : "aspect-video"}`}
-                        >
+                        <div className="flex aspect-video h-full w-full items-center justify-center rounded-md border">
                           <p className="text-muted-foreground">
                             No image generated
                           </p>
@@ -651,8 +578,6 @@ export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
                             <Loader2Icon className="h-4 w-4 animate-spin" />
                             Creating pack…
                           </>
-                        ) : isLogo ? (
-                          "Download logo pack"
                         ) : (
                           "Download OG image pack"
                         )}

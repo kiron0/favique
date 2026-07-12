@@ -21,10 +21,6 @@ export const menuItems: MenuItem[] = [
     url: "/og",
   },
   {
-    title: "Logo",
-    url: "/logo",
-  },
-  {
     title: "Colors",
     url: "/colors",
   },
