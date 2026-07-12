@@ -33,6 +33,17 @@ const DEFAULT_VALUES: TextIconFormSchema = {
   },
 }
 
+export const faviconDownloadOptions = [
+  ...sizes.map(({ name }) => ({ value: name, label: name })),
+  { value: "favicon.ico", label: "favicon.ico" },
+  { value: "manifest.webmanifest", label: "manifest.webmanifest" },
+  { value: "README.txt", label: "README.txt" },
+] as const
+
+export const defaultFaviconDownloads = faviconDownloadOptions.map(
+  ({ value }) => value
+)
+
 export function useFaviconGenerator(
   canvasRef: React.RefObject<HTMLCanvasElement | null>
 ) {
@@ -68,7 +79,8 @@ export function useFaviconGenerator(
 
   const generateFaviconPack = async (
     canvas: HTMLCanvasElement | null,
-    manifest?: { name: string; short_name: string }
+    manifest?: { name: string; short_name: string },
+    selectedFiles = defaultFaviconDownloads
   ) => {
     if (!canvas) return
 
@@ -78,6 +90,7 @@ export function useFaviconGenerator(
       await generateBundle({
         canvas,
         manifest,
+        selectedFiles,
       })
     } catch (error) {
       console.error("Error generating favicon pack:", error)
@@ -94,14 +107,17 @@ export function useFaviconGenerator(
     canvas,
     image,
     manifest,
+    selectedFiles = defaultFaviconDownloads,
   }: {
     canvas: HTMLCanvasElement | null
     image?: File | null
     manifest?: { name: string; short_name: string }
+    selectedFiles?: readonly string[]
   }) => {
     if (!canvas) return
 
     const zip = new JSZip()
+    let sourceText = "Source: uploaded image"
 
     if (image) {
       const img = await loadImage(image)
@@ -131,8 +147,7 @@ export function useFaviconGenerator(
           ?.url || "Unknown"
       const fontLicense = "Unknown"
       const fontTitle = fontInfo?.family || "Unknown"
-      const fontText = `This favicon was generated using the following font:\n\n- Font Title: ${fontTitle}\n- Font Author: ${fontAuthor}\n- Font Source: ${fontSource}\n- Font License: ${fontLicense}`
-      zip.file("about.txt", fontText)
+      sourceText = `Font Title: ${fontTitle}\nFont Author: ${fontAuthor}\nFont Source: ${fontSource}\nFont License: ${fontLicense}`
     }
 
     const favicon = new FaviconComposer(canvas)
@@ -143,7 +158,9 @@ export function useFaviconGenerator(
       if (!dataUrl) return
 
       const base64Data = dataUrl.split(",")[1]
-      zip.file(name, base64Data, { base64: true })
+      if (selectedFiles.includes(name)) {
+        zip.file(name, base64Data, { base64: true })
+      }
     })
 
     const icoBase64 = bundle.ico.split(",")[1]
@@ -152,17 +169,19 @@ export function useFaviconGenerator(
     for (let i = 0; i < icoBytes.length; i++) {
       icoArray[i] = icoBytes.charCodeAt(i)
     }
-    zip.file("favicon.ico", icoArray)
+    if (selectedFiles.includes("favicon.ico")) zip.file("favicon.ico", icoArray)
 
     const manifestJson = generateManifest({
       name: manifest?.name,
       short_name: manifest?.short_name,
     })
-    zip.file("manifest.webmanifest", JSON.stringify(manifestJson, null, 2))
+    if (selectedFiles.includes("manifest.webmanifest")) {
+      zip.file("manifest.webmanifest", JSON.stringify(manifestJson, null, 2))
+    }
 
-    const readmeText = `# Favicon Pack\n\nThis is a favicon pack generated using Favium.\n\n## How to use\n\n1. Unzip the package.\n2. Upload the favicon files to your website.\n3. Update your HTML to link to the new favicons.\n`
+    const readmeText = `# Favicon Pack\n\nGenerated using Favique.\n\n## Source\n\n${sourceText}\n\n## How to use\n\n1. Unzip the package.\n2. Upload the favicon files to your website.\n3. Update your HTML to link to the new favicons.\n`
 
-    zip.file("README.txt", readmeText)
+    if (selectedFiles.includes("README.txt")) zip.file("README.txt", readmeText)
 
     const zipBlob = await zip.generateAsync({ type: "blob" })
     saveAs(zipBlob, `favicon-pack-${manifest?.short_name || Date.now()}.zip`)

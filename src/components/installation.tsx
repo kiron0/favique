@@ -92,7 +92,7 @@ export function Installation() {
             <div className="absolute top-2 right-2">
               <CopyButton content={guides[active]} />
             </div>
-            <pre className="overflow-x-auto text-sm leading-6 break-words whitespace-pre-wrap">
+            <pre className="overflow-x-auto text-sm leading-6 wrap-break-word whitespace-pre-wrap">
               <code>{guides[active]}</code>
             </pre>
           </div>

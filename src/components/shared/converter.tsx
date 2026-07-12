@@ -5,7 +5,11 @@ import { MAX_FILE_SIZE } from "@/utils"
 import { DownloadIcon, Loader2Icon, XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
+import {
+  defaultFaviconDownloads,
+  faviconDownloadOptions,
+  useFaviconGenerator,
+} from "@/hooks/use-favicon-generator"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -21,6 +25,7 @@ import { Banner } from "@/components/banner"
 import { CustomImage } from "@/components/custom-image"
 import { Installation } from "@/components/installation"
 import { notifyError } from "@/components/toast"
+import { DownloadSplitButton } from "@/components/download-split-button"
 
 interface ConverterState {
   file: File | null
@@ -67,6 +72,9 @@ function getFileTypeLabel(file: File | null) {
 export function Converter() {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
   const { generateBundle } = useFaviconGenerator(canvasRef)
+  const [selectedDownloads, setSelectedDownloads] = React.useState<string[]>(
+    defaultFaviconDownloads
+  )
 
   const [state, setState] = React.useState<ConverterState>({
     file: null,
@@ -220,6 +228,7 @@ export function Converter() {
         canvas: canvasRef.current,
         image: file,
         manifest: wantToAddSiteName ? siteConfig : undefined,
+        selectedFiles: selectedDownloads,
       })
       updateState({
         status:
@@ -461,10 +470,14 @@ export function Converter() {
                     ? "Ready to create pack."
                     : "Choose an image to enable download."}
                 </p>
-                <Button
+                <DownloadSplitButton
                   type="button"
                   onClick={handleGenerate}
                   disabled={loading}
+                  loading={loading}
+                  options={faviconDownloadOptions}
+                  selected={selectedDownloads}
+                  onSelectedChange={setSelectedDownloads}
                   className="w-full md:w-auto"
                 >
                   {loading ? (
@@ -478,7 +491,7 @@ export function Converter() {
                       Download favicon pack
                     </>
                   )}
-                </Button>
+                </DownloadSplitButton>
               </div>
               <p aria-live="polite" className="text-sm font-medium">
                 {state.status}

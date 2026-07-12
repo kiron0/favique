@@ -48,6 +48,7 @@ import { ColorPicker } from "@/components/color-picker"
 import { CustomImage } from "@/components/custom-image"
 import { FontsSelection } from "@/components/fonts-selection"
 import { notifyError } from "@/components/toast"
+import { DownloadSplitButton } from "@/components/download-split-button"
 
 import Fonts from "../../../public/fonts.json"
 
@@ -76,7 +77,16 @@ const ogSteps = [
   "Download the generated Open Graph assets",
 ] as const
 
+const ogDownloadOptions = [
+  { value: "og-image.png", label: "og-image.png" },
+  { value: "og-image.svg", label: "og-image.svg" },
+  { value: "README.txt", label: "README.txt" },
+] as const
+
 export function OgImageGenerator() {
+  const [selectedDownloads, setSelectedDownloads] = React.useState<string[]>(
+    ogDownloadOptions.map(({ value }) => value)
+  )
   const [files, setFiles] = React.useState<{
     img: string | null
     svg: string | null
@@ -149,16 +159,22 @@ export function OgImageGenerator() {
           ?.url || "Unknown"
       const fontLicense = "Unknown"
       const fontTitle = fontInfo?.family || "Unknown"
-      const fontText = `This Open Graph image was generated using the following font:\n\n- Font Title: ${fontTitle}\n- Font Author: ${fontAuthor}\n- Font Source: ${fontSource}\n- Font License: ${fontLicense}`
-      zip.file("about.txt", fontText)
+      const readmeText = `# Open Graph Image Pack\n\nGenerated using Favique.\n\n## Font\n\nFont Title: ${fontTitle}\nFont Author: ${fontAuthor}\nFont Source: ${fontSource}\nFont License: ${fontLicense}\n`
+      if (selectedDownloads.includes("README.txt")) {
+        zip.file("README.txt", readmeText)
+      }
 
       const imgName = "og-image"
 
       const imgBlob = await fetch(files.img).then((res) => res.blob())
 
-      zip.file(`${imgName}.png`, imgBlob)
+      if (selectedDownloads.includes(`${imgName}.png`)) {
+        zip.file(`${imgName}.png`, imgBlob)
+      }
 
-      zip.file(`${imgName}.svg`, files.svg)
+      if (selectedDownloads.includes(`${imgName}.svg`)) {
+        zip.file(`${imgName}.svg`, files.svg)
+      }
 
       const zipBlob = await zip.generateAsync({ type: "blob" })
       saveAs(zipBlob, `${siteConfig.name}-${imgName}.zip`)
@@ -587,7 +603,14 @@ export function OgImageGenerator() {
                           </>
                         )}
                       </Button>
-                      <Button type="submit" disabled={loading}>
+                      <DownloadSplitButton
+                        type="submit"
+                        disabled={loading}
+                        loading={loading}
+                        options={ogDownloadOptions}
+                        selected={selectedDownloads}
+                        onSelectedChange={setSelectedDownloads}
+                      >
                         {loading ? (
                           <>
                             <Loader2Icon className="h-4 w-4 animate-spin" />
@@ -596,7 +619,7 @@ export function OgImageGenerator() {
                         ) : (
                           "Download OG image pack"
                         )}
-                      </Button>
+                      </DownloadSplitButton>
                     </div>
                   </div>
                 </form>

@@ -6,10 +6,14 @@ import { Emoji } from "emojibase"
 import { Loader2Icon } from "lucide-react"
 
 import { useDefaultEmoji } from "@/hooks/use-default-emoji"
-import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
-import { Button } from "@/components/ui/button"
+import {
+  defaultFaviconDownloads,
+  faviconDownloadOptions,
+  useFaviconGenerator,
+} from "@/hooks/use-favicon-generator"
 import { CustomImage } from "@/components/custom-image"
 import { notifyError } from "@/components/toast"
+import { DownloadSplitButton } from "@/components/download-split-button"
 
 interface EmojiFaviconProps {
   emoji: Emoji
@@ -23,6 +27,9 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
 
   const { generateBundle } = useFaviconGenerator(canvasRef)
   const [isLoading, setIsLoading] = React.useState(false)
+  const [selectedDownloads, setSelectedDownloads] = React.useState<string[]>(
+    defaultFaviconDownloads
+  )
 
   const handleGenerate = async () => {
     if (!emoji) {
@@ -49,6 +56,7 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
       await generateBundle({
         canvas: canvasRef.current,
         image: img,
+        selectedFiles: selectedDownloads,
       })
     } catch (error) {
       console.error("Error generating favicon pack:", error)
@@ -104,7 +112,14 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
       )}
       {isImageValid && (
         <div className="flex justify-end">
-          <Button disabled={isLoading} onClick={handleGenerate}>
+          <DownloadSplitButton
+            disabled={isLoading}
+            loading={isLoading}
+            onClick={handleGenerate}
+            options={faviconDownloadOptions}
+            selected={selectedDownloads}
+            onSelectedChange={setSelectedDownloads}
+          >
             {isLoading ? (
               <>
                 <Loader2Icon className="h-4 w-4 animate-spin" />
@@ -113,7 +128,7 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
             ) : (
               "Generate Favicon"
             )}
-          </Button>
+          </DownloadSplitButton>
         </div>
       )}
     </div>

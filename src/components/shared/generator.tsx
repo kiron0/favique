@@ -3,8 +3,11 @@
 import * as React from "react"
 import { Loader2Icon } from "lucide-react"
 
-import { useFaviconGenerator } from "@/hooks/use-favicon-generator"
-import { Button } from "@/components/ui/button"
+import {
+  defaultFaviconDownloads,
+  faviconDownloadOptions,
+  useFaviconGenerator,
+} from "@/hooks/use-favicon-generator"
 import {
   Card,
   CardContent,
@@ -37,6 +40,7 @@ import { FaviconPreview } from "@/components/favicon-preview"
 import { FontsSelection } from "@/components/fonts-selection"
 import { Installation } from "@/components/installation"
 import { ToolShell } from "@/components/tool-shell"
+import { DownloadSplitButton } from "@/components/download-split-button"
 
 const steps = [
   "Enter the text you want to use",
@@ -45,6 +49,9 @@ const steps = [
 ] as const
 
 export function Generator() {
+  const [selectedDownloads, setSelectedDownloads] = React.useState<string[]>([
+    ...defaultFaviconDownloads,
+  ])
   const [wantToAddSiteName, setWantToAddSiteName] = React.useState(false)
   const [manifest, setManifest] = React.useState({
     name: "",
@@ -300,13 +307,18 @@ export function Generator() {
           }
           preview={<FaviconPreview src={img} />}
           action={
-            <Button
+            <DownloadSplitButton
               className="w-full"
               disabled={loading || !img}
+              loading={loading}
+              options={faviconDownloadOptions}
+              selected={selectedDownloads}
+              onSelectedChange={setSelectedDownloads}
               onClick={() =>
                 generateFaviconPack(
                   canvasRef.current,
-                  wantToAddSiteName ? manifest : undefined
+                  wantToAddSiteName ? manifest : undefined,
+                  selectedDownloads
                 )
               }
             >
@@ -318,7 +330,7 @@ export function Generator() {
               ) : (
                 "Download favicon pack"
               )}
-            </Button>
+            </DownloadSplitButton>
           }
         />
         <Installation />
