@@ -37,6 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { Banner } from "@/components/banner"
 import { ColorPicker } from "@/components/color-picker"
 import { CustomImage } from "@/components/custom-image"
@@ -350,9 +351,10 @@ export function Logos() {
               <Form {...form}>
                 <form
                   onSubmit={form.handleSubmit(onSubmit)}
-                  className="grid grid-cols-1 gap-8 lg:grid-cols-3"
+                  className="grid grid-cols-1 gap-8 lg:h-[32rem] lg:grid-cols-3 lg:items-stretch lg:overflow-hidden"
                 >
-                  <div className="order-2 grid grid-cols-1 gap-6 lg:order-1">
+                  <ScrollArea className="order-2 lg:order-1 lg:h-full lg:min-h-0">
+                    <div className="grid grid-cols-1 gap-6 pr-4 pb-1">
                     <FormField
                       control={form.control}
                       name="bannerText"
@@ -511,9 +513,10 @@ export function Logos() {
                         </FormItem>
                       )}
                     />
-                  </div>
-                  <div className="order-1 col-span-1 space-y-6 lg:order-2 lg:col-span-2">
-                    <div className="flex w-full items-center justify-center overflow-hidden rounded-md border">
+                    </div>
+                  </ScrollArea>
+                  <div className="order-1 col-span-1 space-y-4 lg:order-2 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
+                    <div className="flex w-full items-center justify-center overflow-hidden rounded-md border lg:min-h-0 lg:flex-1">
                       {files.svg ? (
                         <CustomImage
                           src={`data:image/svg+xml;base64,${btoa(files.svg)}`}
@@ -530,7 +533,7 @@ export function Logos() {
                         </div>
                       )}
                     </div>
-                    <div className="flex justify-end gap-2">
+                    <div className="bg-card sticky bottom-0 flex justify-end gap-2">
                       <Button
                         variant="outline"
                         type="button"
