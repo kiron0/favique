@@ -62,7 +62,7 @@ export default function manifest(): MetadataRoute.Manifest {
         name: "Generate Favicon",
         short_name: "Generator",
         description: "Quickly generate a favicon from text",
-        url: "/generator",
+        url: "/text",
         icons: [
           {
             src: "/favicon-32x32.png",
@@ -74,7 +74,7 @@ export default function manifest(): MetadataRoute.Manifest {
         name: "Convert Image",
         short_name: "Converter",
         description: "Convert image to favicon",
-        url: "/converter",
+        url: "/image",
         icons: [
           {
             src: "/favicon-32x32.png",

@@ -30,11 +30,11 @@ export function SquareSpace() {
       <p>
         This guide assumes you already have a favicon image also known as a
         browser icon. If you don&apos;t have one, head over to the{" "}
-        <Link href="/generator" className="text-blue-400 hover:underline">
+        <Link href="/text" className="text-blue-400 hover:underline">
           favicon generator
         </Link>{" "}
         or{" "}
-        <Link href="/converter" className="text-blue-400 hover:underline">
+        <Link href="/image" className="text-blue-400 hover:underline">
           favicon converter
         </Link>{" "}
         before continuing. For this guide any square image in PNG or ICO format

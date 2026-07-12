@@ -3,40 +3,39 @@ import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
-const Generator = dynamic(
+const OgImageGenerator = dynamic(
   () =>
-    import("@/components/shared/generator").then((mod) => ({
-      default: mod.Generator,
+    import("@/components/shared/og-image-generator").then((mod) => ({
+      default: mod.OgImageGenerator,
     })),
   {
     ssr: true,
   }
 )
 
-const title = "Favicon Generator - Text to Favicon"
+const title = "Open Graph Image Generator - Create Social Preview Images"
 const description =
-  "Quickly generate your favicon from text by selecting the text, fonts, and colors. Download your favicon in the most up-to-date formats."
+  "Create a branded Open Graph image with custom text, colors, typography, and roundness. Export it as PNG and SVG."
 const ogImage = getOgImageUrl(title, description)
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
-    "text to favicon",
-    "favicon generator",
-    "favicon from text",
-    "create favicon from text",
-    "custom favicon generator",
-    "favicon maker",
+    "open graph image generator",
+    "og image generator",
+    "social preview image",
+    "social media image generator",
+    "custom og image",
     ...siteConfig.keywords,
   ],
   alternates: {
-    canonical: `${siteConfig.baseUrl}/generator`,
+    canonical: `${siteConfig.baseUrl}/og`,
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: `${siteConfig.baseUrl}/generator`,
+    url: `${siteConfig.baseUrl}/og`,
     title,
     description,
     siteName: siteConfig.name,
@@ -60,5 +59,5 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <Generator />
+  return <OgImageGenerator />
 }

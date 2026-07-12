@@ -21,7 +21,7 @@ interface Tool {
 const creationTools: Tool[] = [
   {
     name: "Image",
-    path: "/converter",
+    path: "/image",
     img: "/assets/covers/image.svg",
     description:
       "Convert an existing logo or image into a favicon pack for modern browsers.",
@@ -30,7 +30,7 @@ const creationTools: Tool[] = [
   },
   {
     name: "Text",
-    path: "/generator",
+    path: "/text",
     img: "/assets/covers/text.svg",
     description:
       "Generate a favicon from text when you need a simple identity quickly.",
@@ -47,13 +47,13 @@ const creationTools: Tool[] = [
     cta: "Pick emoji",
   },
   {
-    name: "Logos",
-    path: "/logos",
-    img: "/assets/covers/logos.svg",
+    name: "Open Graph",
+    path: "/og",
+    img: "/assets/covers/og.svg",
     description:
-      "Create a custom logo with your text, colors, typography, and roundness, then export PNG and SVG assets.",
-    badge: "Brand assets",
-    cta: "Browse logos",
+      "Create a branded social preview with custom text, colors, typography, and roundness, then export PNG and SVG assets.",
+    badge: "Social preview",
+    cta: "Create OG image",
   },
 ]
 
@@ -97,19 +97,19 @@ export function Home() {
 
         <section className="flex flex-wrap gap-3">
           <Button asChild>
-            <Link href="/converter">
+            <Link href="/image">
               Upload an image
               <ArrowRightIcon className="size-4" />
             </Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/generator">Use text</Link>
+            <Link href="/text">Use text</Link>
           </Button>
           <Button asChild variant="outline">
             <Link href="/emoji">Use emoji</Link>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/logos">Create a logo</Link>
+            <Link href="/og">Create OG image</Link>
           </Button>
         </section>
 

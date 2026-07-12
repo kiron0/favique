@@ -12,7 +12,7 @@
   <circle cx="790" cy="318" r="34" fill="#88B6A0"/>
   <circle cx="878" cy="318" r="34" fill="#203632"/>
   <rect x="144" y="444" width="808" height="84" rx="28" fill="#F3F7F4" stroke="#CFD8D0" stroke-width="2"/>
-  <text x="186" y="498" fill="#203632" font-family="Arial, sans-serif" font-size="34" font-weight="700">Logo ideas, layout variants, and brand-first exports</text>
-  <text x="132" y="582" fill="#203632" font-family="Arial, sans-serif" font-size="48" font-weight="700">Logos</text>
-  <text x="132" y="626" fill="#61716A" font-family="Arial, sans-serif" font-size="26">Browse visual directions before exporting your favicon.</text>
+  <text x="186" y="498" fill="#203632" font-family="Arial, sans-serif" font-size="34" font-weight="700">Custom text, colors, typography, and brand styling</text>
+  <text x="132" y="582" fill="#203632" font-family="Arial, sans-serif" font-size="48" font-weight="700">Open Graph</text>
+  <text x="132" y="626" fill="#61716A" font-family="Arial, sans-serif" font-size="26">Create a branded social preview, then export PNG and SVG.</text>
 </svg>

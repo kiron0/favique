@@ -33,10 +33,10 @@ const resources = [
     tag: "Platform",
   },
   {
-    title: "Logo Generator",
+    title: "Open Graph Image Generator",
     description:
-      "Generate a logo in multiple layouts before exporting your favicon.",
-    link: "/logos",
+      "Create a branded social preview image with custom text and colors.",
+    link: "/og",
     tag: "Tool",
   },
 ] as const

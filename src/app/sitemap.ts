@@ -4,10 +4,10 @@ import { siteConfig } from "@/config"
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
-    "/generator",
-    "/converter",
+    "/text",
+    "/image",
     "/emoji",
-    "/logos",
+    "/og",
     "/colors",
     "/tutorials",
     "/tutorials/what-is-a-favicon",

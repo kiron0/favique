@@ -66,12 +66,12 @@ const DEFAULT_VALUES: LogoFormSchema = {
 }
 
 const steps = [
-  "Configure the logo text and layout",
+  "Configure the preview text and layout",
   "Adjust colors, typography, and roundness",
-  "Download the generated logo assets",
+  "Download the generated Open Graph assets",
 ] as const
 
-export function Logos() {
+export function OgImageGenerator() {
   const [files, setFiles] = React.useState<{
     img: string | null
     svg: string | null
@@ -147,7 +147,7 @@ export function Logos() {
       const fontText = `This favicon was generated using the following font:\n\n- Font Title: ${fontTitle}\n- Font Author: ${fontAuthor}\n- Font Source: ${fontSource}\n- Font License: ${fontLicense}`
       zip.file("about.txt", fontText)
 
-      const imgName = "logo"
+      const imgName = "og-image"
 
       const imgBlob = await fetch(files.img).then((res) => res.blob())
 
@@ -156,9 +156,9 @@ export function Logos() {
       zip.file(`${imgName}.svg`, files.svg)
 
       const zipBlob = await zip.generateAsync({ type: "blob" })
-      saveAs(zipBlob, `${siteConfig.name}-logo.zip`)
+      saveAs(zipBlob, `${siteConfig.name}-og-image.zip`)
     } catch (error) {
-      console.error("Logo pack generation failed", error)
+      console.error("Open Graph image pack generation failed", error)
       notifyError({
         title: "Error generating logo",
         description:
@@ -345,9 +345,9 @@ export function Logos() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        label="Logo Generator"
-        title="Generate a logo in multiple export formats."
-        description="Generate a logo by configuring the settings below. Download your logo in a variety of layouts and formats."
+        label="Open Graph Image Generator"
+        title="Create a branded social preview image."
+        description="Customize text, colors, typography, and roundness. Export your Open Graph image as PNG and SVG."
         steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl">
@@ -355,11 +355,10 @@ export function Logos() {
           <Card className="w-full border-none">
             <CardHeader>
               <CardTitle className="text-xl font-bold md:text-2xl">
-                Logo Generator
+                Open Graph Image Generator
               </CardTitle>
               <CardDescription className="text-sm">
-                Fill in the settings below to generate a logo. Download your
-                logo in a variety of layouts and formats.
+                Configure your social preview, then download it as PNG and SVG.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -535,7 +534,7 @@ export function Logos() {
                       {files.svg ? (
                         <CustomImage
                           src={`data:image/svg+xml;base64,${btoa(files.svg)}`}
-                          alt="Generated Logo"
+                          alt="Generated Open Graph image"
                           className="h-full w-full object-contain"
                           width={1000}
                           height={600}
@@ -576,7 +575,7 @@ export function Logos() {
                             Creating pack…
                           </>
                         ) : (
-                          "Download logo pack"
+                          "Download OG image pack"
                         )}
                       </Button>
                     </div>

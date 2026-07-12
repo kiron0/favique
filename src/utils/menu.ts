@@ -5,20 +5,20 @@ export interface MenuItem {
 
 export const menuItems: MenuItem[] = [
   {
-    title: "Converter",
-    url: "/converter",
+    title: "Image",
+    url: "/image",
   },
   {
-    title: "Generator",
-    url: "/generator",
+    title: "Text",
+    url: "/text",
   },
   {
     title: "Emojis",
     url: "/emoji",
   },
   {
-    title: "Logos",
-    url: "/logos",
+    title: "OG Image",
+    url: "/og",
   },
   {
     title: "Colors",

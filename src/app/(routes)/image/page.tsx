@@ -32,12 +32,12 @@ export const metadata: Metadata = {
     ...siteConfig.keywords,
   ],
   alternates: {
-    canonical: `${siteConfig.baseUrl}/converter`,
+    canonical: `${siteConfig.baseUrl}/image`,
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: `${siteConfig.baseUrl}/converter`,
+    url: `${siteConfig.baseUrl}/image`,
     title,
     description,
     siteName: siteConfig.name,

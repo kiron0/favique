@@ -7,17 +7,17 @@ Favique is a modern favicon generator that allows you to create a complete favic
 - **Image to Favicon**: Upload your own image or logo and convert it to a favicon pack.
 - **Text to Favicon**: Generate a favicon from custom text, with options for fonts, colors, and shapes.
 - **Emoji Favicons**: Choose from hundreds of emojis to create a unique favicon.
-- **Logo Generator**: Create a simple logo-based favicon with customizable text and colors.
+- **Open Graph Generator**: Create a branded social preview image with customizable text and colors.
 - **One-click Download**: Download all favicon files and the web manifest in a single ZIP file.
 - **Easy Installation**: Get ready-to-use HTML snippets and instructions for adding favicons to your website.
 - **Modern UI**: Built with React, Next.js, and Radix UI for a fast and accessible experience.
 
 ## Usage
 
-- **Image Converter**: Go to `/converter` to upload an image and generate favicons.
-- **Text Generator**: Go to `/generator` to create a favicon from text.
+- **Image Converter**: Go to `/image` to upload an image and generate favicons.
+- **Text Generator**: Go to `/text` to create a favicon from text.
 - **Emoji Generator**: Go to `/emoji` to pick an emoji and generate a favicon.
-- **Logo Generator**: Go to `/logos` to create a logo-based favicon.
+- **Open Graph Generator**: Go to `/og` to create a branded social preview image.
 - **Tutorials**: Visit `/tutorials` for guides on favicon usage and installation.
 
 ### Adding Favicons to Your Website
