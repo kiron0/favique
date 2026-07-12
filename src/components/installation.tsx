@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils"
 
 import { CopyButton } from "./copy-button"
 
-const html = `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+const html = `<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
 <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
 <link rel="manifest" href="/manifest.webmanifest" />`
@@ -16,18 +17,35 @@ const guides = {
   "Next.js": `// src/app/layout.tsx
 export const metadata = {
   icons: {
-    icon: ["/favicon.ico", "/favicon-32x32.png"],
-    apple: "/apple-touch-icon.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
   manifest: "/manifest.webmanifest",
 }`,
-  "React/Vite": html,
-  WordPress: `Upload favicon files to your site root, then go to:
-Appearance → Customize → Site Identity → Site Icon`,
-  Shopify: `Upload favicon assets in:
-Online Store → Themes → Customize → Theme settings → Logo → Favicon image`,
-  Squarespace: `Open:
-Design → Browser Icon → Add a site icon`,
+  "React/Vite": `Copy all files to public/, then add this inside <head> in index.html:
+
+${html}`,
+  WordPress: `1. Upload apple-touch-icon.png as Site Icon:
+   Appearance → Customize → Site Identity → Site Icon
+
+2. Upload the remaining pack files to the site root.
+
+3. Add the HTML link tags with your theme's header tool or wp_head hook.`,
+  Shopify: `1. Open Online Store → Themes → Customize.
+2. Go to Theme settings → Logo (or Favicon).
+3. Upload android-chrome-512x512.png as the favicon image.
+
+For full pack support, upload the other files to Content → Files and add their
+Shopify CDN URLs as link tags in theme.liquid before </head>.`,
+  Squarespace: `1. Open Design → Browser Icon.
+2. Upload android-chrome-512x512.png.
+3. Save, then allow time for browser and CDN caches to refresh.
+
+Squarespace manages the generated favicon variants; no HTML edit is needed.`,
 } as const
 
 type Guide = keyof typeof guides
@@ -50,18 +68,22 @@ export function Installation() {
         </p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
-        <div className="rounded-xl border p-4">
+      <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
+        <div className="md:h-76 rounded-xl border p-4">
           <p className="mb-3 font-semibold">Pack files</p>
           <pre className="text-muted-foreground overflow-x-auto text-xs leading-6">{`public/
-├── favicon.ico
+├── android-chrome-192x192.png
+├── android-chrome-512x512.png
+├── apple-touch-icon.png
 ├── favicon-16x16.png
 ├── favicon-32x32.png
-├── apple-touch-icon.png
-└── manifest.webmanifest`}</pre>
+├── mstile-150x150.png
+├── favicon.ico
+├── manifest.webmanifest
+└── README.txt`}</pre>
         </div>
 
-        <div className="min-w-0 space-y-3">
+        <div className="flex md:h-76 min-w-0 flex-col gap-3">
           <div
             role="tablist"
             aria-label="Installation platform"
@@ -87,7 +109,7 @@ export function Installation() {
           </div>
           <div
             role="tabpanel"
-            className="bg-muted/40 relative min-w-0 rounded-xl border p-4 pr-14"
+            className="bg-muted/40 relative min-h-0 min-w-0 flex-1 overflow-y-auto rounded-xl border p-4 pr-14"
           >
             <div className="absolute top-2 right-2">
               <CopyButton content={guides[active]} />
