@@ -1,5 +1,6 @@
 import { type Metadata } from "next"
 import { siteConfig } from "@/config"
+import { getOgImageUrl } from "@/utils/og-image"
 
 import { ArticleStructuredData } from "@/components/article-structured-data"
 import { Banner } from "@/components/banner"
@@ -9,6 +10,7 @@ import { SquareSpace } from "@/components/shared/tutorials/square-space"
 const title = "How to Add a Favicon to SquareSpace - Complete Guide"
 const description =
   "Learn how to add a favicon to your SquareSpace website. This tutorial will guide you through the process step by step with screenshots."
+const ogImage = getOgImageUrl(title, description)
 
 export const metadata: Metadata = {
   title,
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: siteConfig.ogImage,
+        url: ogImage,
         width: 1200,
         height: 630,
         alt: title,
@@ -44,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: [siteConfig.ogImage],
+    images: [ogImage],
     creator: siteConfig.links.twitter,
   },
 }

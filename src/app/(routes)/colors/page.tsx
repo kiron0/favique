@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
+import { getOgImageUrl } from "@/utils/og-image"
 
 const Colors = dynamic(
   () =>
@@ -15,6 +16,7 @@ const Colors = dynamic(
 const title = "Color Converter - HEX, RGB, HSL, OKLCH"
 const description =
   "Convert colors between HEX, RGB, HSL, and OKLCH formats quickly and easily. Free online color converter tool."
+const ogImage = getOgImageUrl(title, description)
 
 export const metadata: Metadata = {
   title,
@@ -41,7 +43,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: siteConfig.ogImage,
+        url: ogImage,
         width: 1200,
         height: 630,
         alt: title,
@@ -53,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: [siteConfig.ogImage],
+    images: [ogImage],
     creator: siteConfig.links.twitter,
   },
 }

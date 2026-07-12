@@ -1,11 +1,13 @@
 import type { Metadata } from "next"
 import { siteConfig } from "@/config"
+import { getOgImageUrl } from "@/utils/og-image"
 
 import { Tutorials } from "@/components/shared/tutorials"
 
 const title = "Favicon Tutorials - How to Add Favicon to Website"
 const description =
   "Want to learn how to install a favicon on your website? Interested in how the .ico format works? We've created easy, but comprehensive tutorials!"
+const ogImage = getOgImageUrl(title, description)
 
 export const metadata: Metadata = {
   title,
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: siteConfig.ogImage,
+        url: ogImage,
         width: 1200,
         height: 630,
         alt: title,
@@ -43,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: [siteConfig.ogImage],
+    images: [ogImage],
     creator: siteConfig.links.twitter,
   },
 }

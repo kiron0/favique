@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
+import { getOgImageUrl } from "@/utils/og-image"
 
 const Emoji = dynamic(
   () =>
@@ -13,6 +14,7 @@ const Emoji = dynamic(
 const title = "Favicon Generator - Emoji to Favicon"
 const description =
   "Want to use an emoji for your favicon? Choose from a list of hundreds of emojis to generate a favicon for your website."
+const ogImage = getOgImageUrl(title, description)
 
 export const metadata: Metadata = {
   title,
@@ -37,7 +39,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: siteConfig.ogImage,
+        url: ogImage,
         width: 1200,
         height: 630,
         alt: title,
@@ -49,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: [siteConfig.ogImage],
+    images: [ogImage],
     creator: siteConfig.links.twitter,
   },
 }

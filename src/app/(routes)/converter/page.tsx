@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
+import { getOgImageUrl } from "@/utils/og-image"
 
 const Converter = dynamic(
   () =>
@@ -15,6 +16,7 @@ const Converter = dynamic(
 const title = "Favicon Generator - Image to Favicon"
 const description =
   "Quickly generate your favicon from an image by uploading your image below. Download your favicon in the most up to date formats."
+const ogImage = getOgImageUrl(title, description)
 
 export const metadata: Metadata = {
   title,
@@ -41,7 +43,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: siteConfig.ogImage,
+        url: ogImage,
         width: 1200,
         height: 630,
         alt: title,
@@ -53,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: [siteConfig.ogImage],
+    images: [ogImage],
     creator: siteConfig.links.twitter,
   },
 }

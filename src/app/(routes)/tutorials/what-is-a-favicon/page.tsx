@@ -1,5 +1,6 @@
 import { type Metadata } from "next"
 import { siteConfig } from "@/config"
+import { getOgImageUrl } from "@/utils/og-image"
 
 import { ArticleStructuredData } from "@/components/article-structured-data"
 import { Banner } from "@/components/banner"
@@ -9,6 +10,7 @@ import { WhatIsAFavicon } from "@/components/shared/tutorials/what-is-a-favicon"
 const title = "What is a Favicon? - Complete Guide"
 const description =
   "Learn what a favicon is, why it's important, and how to create one for your website. Complete guide to favicons for web developers."
+const ogImage = getOgImageUrl(title, description)
 
 export const metadata: Metadata = {
   title,
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     images: [
       {
-        url: siteConfig.ogImage,
+        url: ogImage,
         width: 1200,
         height: 630,
         alt: title,
@@ -45,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: [siteConfig.ogImage],
+    images: [ogImage],
     creator: siteConfig.links.twitter,
   },
 }

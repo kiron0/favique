@@ -51,7 +51,7 @@ const creationTools: Tool[] = [
     path: "/logos",
     img: "/assets/covers/logos.svg",
     description:
-      "Browse ready-made logo styles when you need visual direction before exporting.",
+      "Create a custom logo with your text, colors, typography, and roundness, then export PNG and SVG assets.",
     badge: "Brand assets",
     cta: "Browse logos",
   },
