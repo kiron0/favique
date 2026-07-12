@@ -219,7 +219,7 @@ export function Home() {
               >
                 <CustomImage
                   src={item.img}
-                  width={120}
+                  width={112}
                   height={80}
                   alt=""
                   className="h-20 w-28 rounded-lg object-cover"

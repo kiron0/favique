@@ -69,7 +69,7 @@ export function Installation() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
-        <div className="md:h-76 rounded-xl border p-4">
+        <div className="rounded-xl border p-4 md:h-76">
           <p className="mb-3 font-semibold">Pack files</p>
           <pre className="text-muted-foreground overflow-x-auto text-xs leading-6">{`public/
 ├── android-chrome-192x192.png
@@ -83,7 +83,7 @@ export function Installation() {
 └── README.txt`}</pre>
         </div>
 
-        <div className="flex md:h-76 min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-3 md:h-76">
           <div
             role="tablist"
             aria-label="Installation platform"

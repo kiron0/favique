@@ -36,11 +36,11 @@ import {
 import { Slider } from "@/components/ui/slider"
 import { Banner } from "@/components/banner"
 import { ColorPicker } from "@/components/color-picker"
+import { DownloadSplitButton } from "@/components/download-split-button"
 import { FaviconPreview } from "@/components/favicon-preview"
 import { FontsSelection } from "@/components/fonts-selection"
 import { Installation } from "@/components/installation"
 import { ToolShell } from "@/components/tool-shell"
-import { DownloadSplitButton } from "@/components/download-split-button"
 
 const steps = [
   "Enter the text you want to use",

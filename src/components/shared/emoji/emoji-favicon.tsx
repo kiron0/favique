@@ -12,8 +12,8 @@ import {
   useFaviconGenerator,
 } from "@/hooks/use-favicon-generator"
 import { CustomImage } from "@/components/custom-image"
-import { notifyError } from "@/components/toast"
 import { DownloadSplitButton } from "@/components/download-split-button"
+import { notifyError } from "@/components/toast"
 
 interface EmojiFaviconProps {
   emoji: Emoji

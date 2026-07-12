@@ -23,9 +23,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Banner } from "@/components/banner"
 import { CustomImage } from "@/components/custom-image"
+import { DownloadSplitButton } from "@/components/download-split-button"
 import { Installation } from "@/components/installation"
 import { notifyError } from "@/components/toast"
-import { DownloadSplitButton } from "@/components/download-split-button"
 
 interface ConverterState {
   file: File | null

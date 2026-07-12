@@ -92,7 +92,9 @@ export function DownloadSplitButton({
             ))}
           </div>
           {selected.length === 0 && (
-            <p className="text-destructive text-xs">Select at least one file.</p>
+            <p className="text-destructive text-xs">
+              Select at least one file.
+            </p>
           )}
         </PopoverContent>
       </Popover>

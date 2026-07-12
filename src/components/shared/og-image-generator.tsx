@@ -46,9 +46,9 @@ import { Slider } from "@/components/ui/slider"
 import { Banner } from "@/components/banner"
 import { ColorPicker } from "@/components/color-picker"
 import { CustomImage } from "@/components/custom-image"
+import { DownloadSplitButton } from "@/components/download-split-button"
 import { FontsSelection } from "@/components/fonts-selection"
 import { notifyError } from "@/components/toast"
-import { DownloadSplitButton } from "@/components/download-split-button"
 
 import Fonts from "../../../public/fonts.json"
 
