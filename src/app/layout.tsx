@@ -42,9 +42,6 @@ export function generateMetadata(): Metadata {
       address: false,
       telephone: false,
     },
-    alternates: {
-      canonical: siteConfig.baseUrl,
-    },
     robots: {
       index: true,
       follow: true,
@@ -105,13 +102,23 @@ export default function RootLayout({
         />
       </head>
       <body className={cn("antialiased", concertOne.className)}>
+        <a
+          href="#main-content"
+          className="focus:bg-background focus:text-foreground fixed top-2 left-2 z-100 -translate-y-20 rounded-md border px-4 py-3 font-medium shadow-lg transition-transform focus:translate-y-0"
+        >
+          Skip to main content
+        </a>
         <Script
           id="google-ads"
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7767850897360933"
           strategy="lazyOnload"
           crossOrigin="anonymous"
         />
-        <Providers>{children}</Providers>
+        <Providers>
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
+        </Providers>
       </body>
     </html>
   )

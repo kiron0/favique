@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Emoji as EmojiProps } from "emojibase"
 
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -37,57 +38,39 @@ export function Emoji() {
     groups: Array<{ message: string; order: number; key: string }>
   } | null>(null)
   const [loading, setLoading] = React.useState(true)
+  const [loadError, setLoadError] = React.useState(false)
+  const [retryKey, setRetryKey] = React.useState(0)
 
   React.useEffect(() => {
+    let cancelled = false
     const loadEmojiData = async () => {
+      setLoading(true)
+      setLoadError(false)
       try {
-        const loadData = async () => {
-          const [emojisData, messagesData] = await Promise.all([
-            import("emojibase-data/en/data.json"),
-            import("emojibase-data/en/messages.json"),
-          ])
-
-          if ("requestIdleCallback" in window) {
-            requestIdleCallback(
-              () => {
-                setEmojis(emojisData.default as EmojiProps[])
-                setData(
-                  messagesData.default as {
-                    groups: Array<{
-                      message: string
-                      order: number
-                      key: string
-                    }>
-                  }
-                )
-                setLoading(false)
-              },
-              { timeout: 2000 }
-            )
-          } else {
-            setTimeout(() => {
-              setEmojis(emojisData.default as EmojiProps[])
-              setData(
-                messagesData.default as {
-                  groups: Array<{ message: string; order: number; key: string }>
-                }
-              )
-              setLoading(false)
-            }, 0)
+        const [emojisData, messagesData] = await Promise.all([
+          import("emojibase-data/en/data.json"),
+          import("emojibase-data/en/messages.json"),
+        ])
+        if (cancelled) return
+        setEmojis(emojisData.default as EmojiProps[])
+        setData(
+          messagesData.default as {
+            groups: Array<{ message: string; order: number; key: string }>
           }
-        }
-
-        if ("requestIdleCallback" in window) {
-          requestIdleCallback(loadData, { timeout: 1000 })
-        } else {
-          setTimeout(loadData, 100)
-        }
+        )
       } catch {
+        if (cancelled) return
+        setLoadError(true)
+      } finally {
+        if (cancelled) return
         setLoading(false)
       }
     }
     loadEmojiData()
-  }, [])
+    return () => {
+      cancelled = true
+    }
+  }, [retryKey])
 
   const groupFilters = React.useMemo(
     () =>
@@ -115,7 +98,7 @@ export function Emoji() {
       <Banner
         label="Favicon Generator"
         title="Generate a favicon from emoji."
-        description="Choose from hundreds of emojis to create your favicon. Emoji images from the emoji-picker-react."
+        description="Choose a Twemoji graphic, preview it, and download a complete favicon pack."
         steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
@@ -182,11 +165,30 @@ export function Emoji() {
             <div className="text-muted-foreground flex h-20 w-full items-center justify-center overflow-hidden rounded-md border p-1">
               Loading emojis...
             </div>
+          ) : loadError ? (
+            <div
+              role="alert"
+              className="flex min-h-24 flex-col items-center justify-center gap-3 rounded-md border p-4"
+            >
+              <p>Emoji data could not load.</p>
+              <Button
+                variant="outline"
+                onClick={() => setRetryKey((key) => key + 1)}
+              >
+                Retry
+              </Button>
+            </div>
           ) : filteredEmojis.length > 0 ? (
-            <div className="flex flex-wrap items-center gap-3">
+            <div
+              role="grid"
+              aria-label="Emoji choices"
+              className="flex flex-wrap items-center gap-3"
+            >
               {filteredEmojis.map((emoji) => (
                 <Dialog key={emoji.emoji}>
-                  <DialogTrigger>
+                  <DialogTrigger
+                    aria-label={`Create favicon from ${emoji.label}`}
+                  >
                     <EmojiCard emoji={emoji} />
                   </DialogTrigger>
                   <DialogContent className="max-w-2xl">

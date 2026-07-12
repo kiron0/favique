@@ -38,7 +38,7 @@ const companyLinks = [
     external: false,
   },
   {
-    label: "Terms and Use",
+    label: "Terms of Use",
     href: "/terms-of-use",
     external: false,
   },
@@ -112,6 +112,14 @@ export function Footer() {
             &copy; {new Date().getFullYear()} {siteConfig.capitalizeName}. All
             rights reserved.
           </p>
+          <a
+            href="https://buymeacoffee.com/_thk"
+            target="_blank"
+            rel="noreferrer noopener"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            Support Favique
+          </a>
           <p className="text-muted-foreground">
             Built with{" "}
             <a

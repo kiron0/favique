@@ -200,12 +200,7 @@ export function useFaviconGenerator(
       setImg(url)
     }
 
-    // Defer heavy canvas operations to avoid blocking main thread
-    if ("requestIdleCallback" in window) {
-      requestIdleCallback(performUpdate, { timeout: 1000 })
-    } else {
-      setTimeout(performUpdate, 0)
-    }
+    await performUpdate()
   }, [canvasRef, form, fontVariants])
 
   // Debounce canvas updates to avoid excessive re-renders

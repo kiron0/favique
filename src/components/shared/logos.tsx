@@ -154,13 +154,15 @@ export function Logos() {
 
       const zipBlob = await zip.generateAsync({ type: "blob" })
       saveAs(zipBlob, `${siteConfig.name}-logo.zip`)
-      setLoading(false)
     } catch (error) {
-      console.log(error)
-      return notifyError({
+      console.error("Logo pack generation failed", error)
+      notifyError({
         title: "Error generating logo",
-        description: "Please try again later.",
+        description:
+          "The browser could not create the ZIP. Check storage access, then retry.",
       })
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -250,11 +252,7 @@ export function Logos() {
       })
     }
 
-    if ("requestIdleCallback" in window) {
-      requestIdleCallback(performUpdate, { timeout: 1000 })
-    } else {
-      setTimeout(performUpdate, 0)
-    }
+    await performUpdate()
   }, [form])
 
   const debouncedUpdateCanvas = useDebouncedCallback(updateCanvas, 150)
@@ -557,10 +555,10 @@ export function Logos() {
                         {loading ? (
                           <>
                             <Loader2Icon className="h-4 w-4 animate-spin" />
-                            Downloading...
+                            Creating pack…
                           </>
                         ) : (
-                          "Download"
+                          "Download logo pack"
                         )}
                       </Button>
                     </div>

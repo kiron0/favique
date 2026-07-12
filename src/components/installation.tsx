@@ -1,99 +1,118 @@
 "use client"
 
-import { sizes } from "@/utils"
+import * as React from "react"
+
+import { cn } from "@/lib/utils"
 
 import { CopyButton } from "./copy-button"
-import { ScrollArea } from "./ui/scroll-area"
 
-const links = [
-  {
-    tag: "link",
-    rel: "apple-touch-icon",
-    sizes: "180x180",
-    href: "/apple-touch-icon.png",
+const html = `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+<link rel="manifest" href="/manifest.webmanifest" />`
+
+const guides = {
+  HTML: html,
+  "Next.js": `// src/app/layout.tsx
+export const metadata = {
+  icons: {
+    icon: ["/favicon.ico", "/favicon-32x32.png"],
+    apple: "/apple-touch-icon.png",
   },
-  {
-    tag: "link",
-    rel: "icon",
-    type: "image/png",
-    sizes: "32x32",
-    href: "/favicon-32x32.png",
-  },
-  {
-    tag: "link",
-    rel: "icon",
-    type: "image/png",
-    sizes: "16x16",
-    href: "/favicon-16x16.png",
-  },
-  {
-    tag: "link",
-    rel: "manifest",
-    href: "/manifest.webmanifest",
-  },
-  {
-    tag: "meta",
-    name: "msapplication-TileImage",
-    content: "/mstile-150x150.png",
-  },
-]
+  manifest: "/manifest.webmanifest",
+}`,
+  "React/Vite": html,
+  WordPress: `Upload favicon files to your site root, then go to:
+Appearance → Customize → Site Identity → Site Icon`,
+  Shopify: `Upload favicon assets in:
+Online Store → Themes → Customize → Theme settings → Logo → Favicon image`,
+  Squarespace: `Open:
+Design → Browser Icon → Add a site icon`,
+} as const
+
+type Guide = keyof typeof guides
 
 export function Installation() {
+  const [active, setActive] = React.useState<Guide>("HTML")
+
   return (
-    <div className="mx-3 max-w-2xl flex-col space-y-6 xl:mx-0">
-      <h1 className="text-2xl font-bold">Installation</h1>
-      <p className="text-muted-foreground">
-        First, use the download button to download the files listed below. Place
-        the files in the root directory of your website.
-      </p>
-      <ul className="text-muted-foreground list-disc space-y-2 pl-5">
-        {sizes.map((size) => (
-          <li key={size.name}>
-            <code>{size.name}</code>
-          </li>
-        ))}
-        <li>
-          <code>favicon.ico</code>
-        </li>
-        <li>
-          <code>manifest.webmanifest</code>
-        </li>
-      </ul>
-      <p className="text-muted-foreground">
-        Next, copy the following link tags and paste them into the{" "}
-        <span className="text-destructive bg-secondary rounded-md px-2 py-1">
-          head
-        </span>{" "}
-        of your HTML.
-      </p>
-      <ScrollArea className="bg-secondary text-muted-foreground relative rounded-md border p-4 text-sm">
-        <div className="absolute top-2 right-2">
-          <CopyButton
-            content={links
-              .map((entry) => {
-                return `<${entry.tag} ${Object.entries(entry)
-                  .filter(([key]) => key !== "tag")
-                  .map(([key, value]) => `${key}="${value}"`)
-                  .join(" ")} />`
-              })
-              .join("")}
-          />
+    <section
+      aria-labelledby="installation-title"
+      className="max-w-4xl space-y-6"
+    >
+      <div className="space-y-2">
+        <h2 id="installation-title" className="text-2xl font-bold">
+          Install your favicon
+        </h2>
+        <p className="text-muted-foreground">
+          Extract the ZIP, copy assets to your public site root, then choose
+          your platform.
+        </p>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
+        <div className="rounded-xl border p-4">
+          <p className="mb-3 font-semibold">Pack files</p>
+          <pre className="text-muted-foreground overflow-x-auto text-xs leading-6">{`public/
+├── favicon.ico
+├── favicon-16x16.png
+├── favicon-32x32.png
+├── apple-touch-icon.png
+└── manifest.webmanifest`}</pre>
         </div>
-        {links.map((entry) => (
-          <code
-            key={`${entry.tag}-${entry.href || entry.name}`}
-            className="block truncate text-sm"
+
+        <div className="min-w-0 space-y-3">
+          <div
+            role="tablist"
+            aria-label="Installation platform"
+            className="flex gap-1 overflow-x-auto pb-1"
           >
-            &lt;{entry.tag}{" "}
-            {Object.entries(entry)
-              .filter(([key]) => key !== "tag")
-              .map(([key, value]) => {
-                return `${key}="${value}" `
-              })}
-            /&gt;
-          </code>
-        ))}
-      </ScrollArea>
-    </div>
+            {(Object.keys(guides) as Guide[]).map((guide) => (
+              <button
+                key={guide}
+                type="button"
+                role="tab"
+                aria-selected={active === guide}
+                onClick={() => setActive(guide)}
+                className={cn(
+                  "shrink-0 rounded-md px-3 py-2 text-sm",
+                  active === guide
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted"
+                )}
+              >
+                {guide}
+              </button>
+            ))}
+          </div>
+          <div
+            role="tabpanel"
+            className="bg-muted/40 relative min-w-0 rounded-xl border p-4 pr-14"
+          >
+            <div className="absolute top-2 right-2">
+              <CopyButton content={guides[active]} />
+            </div>
+            <pre className="overflow-x-auto text-sm leading-6 break-words whitespace-pre-wrap">
+              <code>{guides[active]}</code>
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <details className="rounded-xl border p-4">
+        <summary className="cursor-pointer font-semibold">
+          Did this work? Troubleshooting
+        </summary>
+        <ul className="text-muted-foreground mt-3 list-disc space-y-2 pl-5 text-sm">
+          <li>Hard-refresh and clear browser favicon cache.</li>
+          <li>Confirm files return HTTP 200 at root paths.</li>
+          <li>Purge CDN cache after replacing existing assets.</li>
+          <li>
+            Apple touch icons may update only after removing and re-adding
+            shortcut.
+          </li>
+        </ul>
+      </details>
+    </section>
   )
 }

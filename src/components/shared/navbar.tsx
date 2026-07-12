@@ -1,11 +1,11 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { siteConfig } from "@/config"
 import { MenuItem, menuItems } from "@/utils"
 import { MenuIcon } from "lucide-react"
-import { useRouter } from "nextjs-toploader/app"
 
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -23,7 +23,7 @@ export function Navbar() {
   const [open, setOpen] = React.useState(false)
 
   return (
-    <div className="bg-background sticky top-0 z-50 mx-auto w-full border-b">
+    <header className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-50 mx-auto w-full border-b backdrop-blur">
       <div className="mx-auto w-full max-w-7xl p-4 xl:px-0">
         <nav className="hidden justify-between lg:flex">
           <div className="flex items-center gap-6">
@@ -42,7 +42,7 @@ export function Navbar() {
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex items-center gap-2">
             <a
               href={siteConfig.links.portfolio}
               target="_blank"
@@ -80,9 +80,7 @@ export function Navbar() {
                 </SheetTrigger>
                 <SheetContent className="z-[99] w-11/12 overflow-y-auto">
                   <SheetHeader>
-                    <SheetTitle>
-                      <Logo href="/" />
-                    </SheetTitle>
+                    <SheetTitle>Navigation</SheetTitle>
                   </SheetHeader>
                   <div className="flex flex-col gap-6 p-4">
                     <div
@@ -126,7 +124,7 @@ export function Navbar() {
           </div>
         </div>
       </div>
-    </div>
+    </header>
   )
 }
 
@@ -137,31 +135,24 @@ const RenderMenuItem = ({
   item: MenuItem
   setOpen: (open: boolean) => void
 }) => {
-  const router = useRouter()
   const pathname = usePathname()
   const isActive = (url: string) => {
     return pathname === url
   }
 
-  const handleClick = (href: string) => {
-    if (href === pathname) {
-      return setOpen(false)
-    }
-    setOpen(false)
-    router.push(href)
-  }
-
   return (
     <div key={item.title} className="relative">
-      <button
-        onClick={() => handleClick(item.url)}
+      <Link
+        href={item.url}
+        onClick={() => setOpen(false)}
+        aria-current={isActive(item.url) ? "page" : undefined}
         className={cn(
           "hover:bg-muted/80 hover:text-accent-foreground inline-flex h-10 w-full cursor-pointer items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors",
-          isActive(item.url) ? "underline decoration-2 underline-offset-6" : ""
+          isActive(item.url) ? "bg-muted font-semibold" : ""
         )}
       >
         {item.title}
-      </button>
+      </Link>
     </div>
   )
 }

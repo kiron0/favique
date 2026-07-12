@@ -13,7 +13,10 @@ export function EmojiCard({ emoji }: EmojiCardProps) {
   const src = useDefaultEmoji(emoji)
 
   return (
-    <div className="flex cursor-pointer items-center justify-center rounded-md border p-2">
+    <div
+      role="gridcell"
+      className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md border p-2"
+    >
       <CustomImage
         src={src}
         height={512}

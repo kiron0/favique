@@ -27,6 +27,8 @@ interface ConverterState {
   preview: string | null
   loading: boolean
   dragActive: boolean
+  dimensions: string | null
+  status: string
   wantToAddSiteName: boolean
   siteConfig: {
     name: string
@@ -71,6 +73,8 @@ export function Converter() {
     preview: null,
     loading: false,
     dragActive: false,
+    dimensions: null,
+    status: "",
     wantToAddSiteName: false,
     siteConfig: {
       name: "",
@@ -94,6 +98,8 @@ export function Converter() {
       file: null,
       preview: null,
       dragActive: false,
+      dimensions: null,
+      status: "",
       loading: false,
       wantToAddSiteName: false,
       siteConfig: {
@@ -129,7 +135,9 @@ export function Converter() {
         })
       }
 
-      if (!nextFile.type.startsWith("image/")) {
+      if (
+        !["image/png", "image/jpeg", "image/svg+xml"].includes(nextFile.type)
+      ) {
         updateState({ dragActive: false })
         return notifyError({
           title: "Unsupported file type",
@@ -141,10 +149,27 @@ export function Converter() {
         URL.revokeObjectURL(preview)
       }
 
+      const objectUrl = URL.createObjectURL(nextFile)
+      const image = new Image()
+      image.onload = () =>
+        updateState({
+          dimensions: `${image.naturalWidth} × ${image.naturalHeight} px`,
+        })
+      image.onerror = () => {
+        URL.revokeObjectURL(objectUrl)
+        updateState({ file: null, preview: null, dimensions: null })
+        notifyError({
+          title: "Image could not be read",
+          description:
+            "The file may be corrupt. Export it again as PNG, JPG, or SVG.",
+        })
+      }
+      image.src = objectUrl
       updateState({
         file: nextFile,
-        preview: URL.createObjectURL(nextFile),
+        preview: objectUrl,
         dragActive: false,
+        status: "",
       })
     },
     [preview, updateState]
@@ -158,6 +183,13 @@ export function Converter() {
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault()
     handleFile(e.dataTransfer.files?.[0] ?? null)
+  }
+
+  const handlePaste = (event: React.ClipboardEvent<HTMLDivElement>) => {
+    const pastedImage = Array.from(event.clipboardData.files).find((item) =>
+      item.type.startsWith("image/")
+    )
+    if (pastedImage) handleFile(pastedImage)
   }
 
   const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
@@ -189,6 +221,10 @@ export function Converter() {
         image: file,
         manifest: wantToAddSiteName ? siteConfig : undefined,
       })
+      updateState({
+        status:
+          "Download started. Pack includes ICO, PNG sizes, manifest, and README.",
+      })
     } catch (error) {
       console.error("Error generating favicon pack:", error)
       notifyError({
@@ -207,9 +243,12 @@ export function Converter() {
             { label: "Filename", value: file.name },
             { label: "Size", value: formatFileSize(file.size) },
             { label: "Type", value: getFileTypeLabel(file) },
+            ...(state.dimensions
+              ? [{ label: "Dimensions", value: state.dimensions }]
+              : []),
           ]
         : [],
-    [file]
+    [file, state.dimensions]
   )
 
   return (
@@ -239,6 +278,9 @@ export function Converter() {
                 onDragLeave={handleDrag}
                 onDragOver={handleDrag}
                 onDrop={handleDrop}
+                onPaste={handlePaste}
+                tabIndex={0}
+                aria-label="Image upload drop zone. Drop, paste, or choose an image."
                 className={cn(
                   "rounded-lg border-2 border-dashed text-center transition-colors",
                   dragActive ? "bg-secondary border-primary" : "bg-background",
@@ -288,7 +330,7 @@ export function Converter() {
               </div>
 
               {fileSummary.length > 0 && (
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {fileSummary.map((item) => (
                     <div
                       key={item.label}
@@ -297,7 +339,7 @@ export function Converter() {
                       <p className="text-muted-foreground text-xs uppercase">
                         {item.label}
                       </p>
-                      <p className="truncate text-sm font-medium">
+                      <p className="text-sm font-medium break-all">
                         {item.value}
                       </p>
                     </div>
@@ -415,7 +457,9 @@ export function Converter() {
 
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <p className="text-muted-foreground text-xs leading-5">
-                  The ZIP download starts automatically after generation.
+                  {file
+                    ? "Ready to create pack."
+                    : "Choose an image to enable download."}
                 </p>
                 <Button
                   type="button"
@@ -436,6 +480,9 @@ export function Converter() {
                   )}
                 </Button>
               </div>
+              <p aria-live="polite" className="text-sm font-medium">
+                {state.status}
+              </p>
             </CardContent>
           </Card>
         )}
