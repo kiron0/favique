@@ -18,6 +18,7 @@ Favique is a modern favicon generator that allows you to create a complete favic
 - **Text Generator**: Go to `/text` to create a favicon from text.
 - **Emoji Generator**: Go to `/emoji` to pick an emoji and generate a favicon.
 - **Open Graph Generator**: Go to `/og` to create a branded social preview image.
+- **Logo Generator**: Go to `/logo` to create and export a custom text logo.
 - **Tutorials**: Visit `/tutorials` for guides on favicon usage and installation.
 
 ### Adding Favicons to Your Website

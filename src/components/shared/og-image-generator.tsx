@@ -29,6 +29,7 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   Select,
   SelectContent,
@@ -37,7 +38,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Slider } from "@/components/ui/slider"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Banner } from "@/components/banner"
 import { ColorPicker } from "@/components/color-picker"
 import { CustomImage } from "@/components/custom-image"
@@ -65,13 +65,24 @@ const DEFAULT_VALUES: LogoFormSchema = {
   logoRoundness: 15,
 }
 
-const steps = [
+const ogSteps = [
   "Configure the preview text and layout",
   "Adjust colors, typography, and roundness",
   "Download the generated Open Graph assets",
 ] as const
 
-export function OgImageGenerator() {
+const logoSteps = [
+  "Enter logo text",
+  "Adjust colors, typography, and roundness",
+  "Download PNG and SVG logo assets",
+] as const
+
+interface BrandImageGeneratorProps {
+  mode?: "og" | "logo"
+}
+
+export function OgImageGenerator({ mode = "og" }: BrandImageGeneratorProps) {
+  const isLogo = mode === "logo"
   const [files, setFiles] = React.useState<{
     img: string | null
     svg: string | null
@@ -144,10 +155,11 @@ export function OgImageGenerator() {
           ?.url || "Unknown"
       const fontLicense = "Unknown"
       const fontTitle = fontInfo?.family || "Unknown"
-      const fontText = `This favicon was generated using the following font:\n\n- Font Title: ${fontTitle}\n- Font Author: ${fontAuthor}\n- Font Source: ${fontSource}\n- Font License: ${fontLicense}`
+      const assetType = isLogo ? "logo" : "Open Graph image"
+      const fontText = `This ${assetType} was generated using the following font:\n\n- Font Title: ${fontTitle}\n- Font Author: ${fontAuthor}\n- Font Source: ${fontSource}\n- Font License: ${fontLicense}`
       zip.file("about.txt", fontText)
 
-      const imgName = "og-image"
+      const imgName = isLogo ? "logo" : "og-image"
 
       const imgBlob = await fetch(files.img).then((res) => res.blob())
 
@@ -156,11 +168,14 @@ export function OgImageGenerator() {
       zip.file(`${imgName}.svg`, files.svg)
 
       const zipBlob = await zip.generateAsync({ type: "blob" })
-      saveAs(zipBlob, `${siteConfig.name}-og-image.zip`)
+      saveAs(zipBlob, `${siteConfig.name}-${imgName}.zip`)
     } catch (error) {
-      console.error("Open Graph image pack generation failed", error)
+      console.error(
+        `${isLogo ? "Logo" : "Open Graph image"} pack generation failed`,
+        error
+      )
       notifyError({
-        title: "Error generating logo",
+        title: `Error generating ${isLogo ? "logo" : "Open Graph image"}`,
         description:
           "The browser could not create the ZIP. Check storage access, then retry.",
       })
@@ -190,8 +205,8 @@ export function OgImageGenerator() {
       const ctx = canvas.getContext("2d")
       if (!ctx) return
 
-      const width = 500
-      const height = 300
+      const width = isLogo ? 512 : 500
+      const height = isLogo ? 512 : 300
       canvas.width = width * 2
       canvas.height = height * 2
       canvas.style.width = `${width}px`
@@ -199,12 +214,46 @@ export function OgImageGenerator() {
       ctx.scale(2, 2)
 
       ctx.clearRect(0, 0, width, height)
-      ctx.fillStyle = data.bannerBackgroundColor
-      ctx.fillRect(0, 0, width, height)
+      if (!isLogo) {
+        ctx.fillStyle = data.bannerBackgroundColor
+        ctx.fillRect(0, 0, width, height)
+      }
 
       await loadFonts({
         families: [data.fontFamily],
       })
+
+      if (isLogo) {
+        const padding = 32
+        const size = width - padding * 2
+        const cornerRadius = Math.min(data.logoRoundness * 2, size / 2)
+
+        drawRoundedRect(ctx, padding, padding, size, size, cornerRadius)
+        ctx.fillStyle = data.logoBackgroundColor
+        ctx.fill()
+
+        ctx.fillStyle = data.logoColor
+        let fontSize = Math.round(size * 0.55)
+        ctx.font = `${style} ${weight} ${fontSize}px ${data.fontFamily}`
+        const maxTextWidth = size * 0.78
+        const measuredWidth = ctx.measureText(data.logoText).width
+        if (measuredWidth > maxTextWidth) {
+          fontSize = Math.max(
+            24,
+            Math.floor(fontSize * (maxTextWidth / measuredWidth))
+          )
+          ctx.font = `${style} ${weight} ${fontSize}px ${data.fontFamily}`
+        }
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.fillText(data.logoText, width / 2, height / 2)
+
+        const exporter = new CanvasToSVG(canvas)
+        const svgData = exporter.toSVGWithFullScreen()
+        if (updateId !== canvasUpdateId.current) return
+        setFiles({ img: canvas.toDataURL("image/png"), svg: svgData })
+        return
+      }
 
       const paddingBetween = 20
       const { fontSize, logoRadius } = calculateSizes(
@@ -262,7 +311,7 @@ export function OgImageGenerator() {
     }
 
     await performUpdate()
-  }, [form])
+  }, [form, isLogo])
 
   const debouncedUpdateCanvas = useDebouncedCallback(updateCanvas, 150)
 
@@ -345,20 +394,30 @@ export function OgImageGenerator() {
   return (
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
-        label="Open Graph Image Generator"
-        title="Create a branded social preview image."
-        description="Customize text, colors, typography, and roundness. Export your Open Graph image as PNG and SVG."
-        steps={[...steps]}
+        label={isLogo ? "Logo Generator" : "Open Graph Image Generator"}
+        title={
+          isLogo
+            ? "Create a custom logo from text."
+            : "Create a branded social preview image."
+        }
+        description={
+          isLogo
+            ? "Customize text, colors, typography, and roundness. Export your logo as PNG and SVG."
+            : "Customize text, colors, typography, and roundness. Export your Open Graph image as PNG and SVG."
+        }
+        steps={[...(isLogo ? logoSteps : ogSteps)]}
       />
       <div className="mx-auto w-full max-w-7xl">
         <div className="mx-4 flex-col space-y-8 xl:mx-0">
           <Card className="w-full border-none">
             <CardHeader>
               <CardTitle className="text-xl font-bold md:text-2xl">
-                Open Graph Image Generator
+                {isLogo ? "Logo Generator" : "Open Graph Image Generator"}
               </CardTitle>
               <CardDescription className="text-sm">
-                Configure your social preview, then download it as PNG and SVG.
+                {isLogo
+                  ? "Configure your logo, then download it as PNG and SVG."
+                  : "Configure your social preview, then download it as PNG and SVG."}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -369,178 +428,196 @@ export function OgImageGenerator() {
                 >
                   <ScrollArea className="order-2 lg:order-1 lg:h-full lg:min-h-0">
                     <div className="grid grid-cols-1 gap-6 pr-4 pb-1">
-                    <FormField
-                      control={form.control}
-                      name="bannerText"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Banner Text</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="text"
-                              placeholder="Banner Text"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
+                      {!isLogo && (
+                        <>
+                          <FormField
+                            control={form.control}
+                            name="bannerText"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Banner Text</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="text"
+                                    placeholder="Banner Text"
+                                    {...field}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="bannerColor"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Banner Color</FormLabel>
+                                <FormControl>
+                                  <ColorPicker {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={form.control}
+                            name="bannerBackgroundColor"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Banner Background Color</FormLabel>
+                                <FormControl>
+                                  <ColorPicker {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </>
                       )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="bannerColor"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Banner Color</FormLabel>
-                          <FormControl>
-                            <ColorPicker {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="bannerBackgroundColor"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Banner Background Color</FormLabel>
-                          <FormControl>
-                            <ColorPicker {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="logoText"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Logo Text</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="text"
-                              placeholder="Logo Text"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="logoColor"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Logo Color</FormLabel>
-                          <FormControl>
-                            <ColorPicker {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="logoBackgroundColor"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Logo Background Color</FormLabel>
-                          <FormControl>
-                            <ColorPicker {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="logoRoundness"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>
-                            Background Roundness: {field.value}px
-                          </FormLabel>
-                          <FormControl>
-                            <Slider
-                              max={100}
-                              step={1}
-                              value={[field.value]}
-                              onValueChange={(value) => {
-                                field.onChange(value[0])
-                              }}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="fontFamily"
-                      render={({ field }) => {
-                        return (
+                      <FormField
+                        control={form.control}
+                        name="logoText"
+                        render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Font Family</FormLabel>
+                            <FormLabel>Logo Text</FormLabel>
                             <FormControl>
-                              <FontsSelection
-                                value={field.value}
-                                onValueChange={(value) => field.onChange(value)}
+                              <Input
+                                type="text"
+                                placeholder="Logo Text"
+                                {...field}
                               />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
-                        )
-                      }}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="fontWeight"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Font Weight</FormLabel>
-                          <Select
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                            value={field.value}
-                            disabled={fontVariants.length === 0}
-                          >
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="logoColor"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Logo Color</FormLabel>
                             <FormControl>
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select font weight" />
-                              </SelectTrigger>
+                              <ColorPicker {...field} />
                             </FormControl>
-                            <SelectContent>
-                              {fontVariants.map((variant) => (
-                                <SelectItem
-                                  key={variant.name}
-                                  value={variant.name}
-                                >
-                                  {variant.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="logoBackgroundColor"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Logo Background Color</FormLabel>
+                            <FormControl>
+                              <ColorPicker {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="logoRoundness"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>
+                              Background Roundness: {field.value}px
+                            </FormLabel>
+                            <FormControl>
+                              <Slider
+                                max={100}
+                                step={1}
+                                value={[field.value]}
+                                onValueChange={(value) => {
+                                  field.onChange(value[0])
+                                }}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="fontFamily"
+                        render={({ field }) => {
+                          return (
+                            <FormItem>
+                              <FormLabel>Font Family</FormLabel>
+                              <FormControl>
+                                <FontsSelection
+                                  value={field.value}
+                                  onValueChange={(value) =>
+                                    field.onChange(value)
+                                  }
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )
+                        }}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="fontWeight"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Font Weight</FormLabel>
+                            <Select
+                              onValueChange={field.onChange}
+                              defaultValue={field.value}
+                              value={field.value}
+                              disabled={fontVariants.length === 0}
+                            >
+                              <FormControl>
+                                <SelectTrigger className="w-full">
+                                  <SelectValue placeholder="Select font weight" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {fontVariants.map((variant) => (
+                                  <SelectItem
+                                    key={variant.name}
+                                    value={variant.name}
+                                  >
+                                    {variant.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                     </div>
                   </ScrollArea>
                   <div className="order-1 col-span-1 space-y-4 lg:order-2 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
-                    <div className="flex w-full items-center justify-center overflow-hidden rounded-md border lg:min-h-0 lg:flex-1">
+                    <div
+                      className={
+                        isLogo
+                          ? "mx-auto flex aspect-square w-full max-w-lg items-center justify-center overflow-hidden rounded-md border"
+                          : "flex w-full items-center justify-center overflow-hidden rounded-md border lg:min-h-0 lg:flex-1"
+                      }
+                    >
                       {files.svg ? (
                         <CustomImage
                           src={`data:image/svg+xml;base64,${btoa(files.svg)}`}
-                          alt="Generated Open Graph image"
+                          alt={
+                            isLogo
+                              ? "Generated logo"
+                              : "Generated Open Graph image"
+                          }
                           className="h-full w-full object-contain"
-                          width={1000}
-                          height={600}
+                          width={isLogo ? 512 : 1000}
+                          height={isLogo ? 512 : 600}
                         />
                       ) : (
-                        <div className="flex aspect-video h-full w-full items-center justify-center rounded-md border">
+                        <div
+                          className={`flex h-full w-full items-center justify-center rounded-md border ${isLogo ? "aspect-square" : "aspect-video"}`}
+                        >
                           <p className="text-muted-foreground">
                             No image generated
                           </p>
@@ -574,6 +651,8 @@ export function OgImageGenerator() {
                             <Loader2Icon className="h-4 w-4 animate-spin" />
                             Creating pack…
                           </>
+                        ) : isLogo ? (
+                          "Download logo pack"
                         ) : (
                           "Download OG image pack"
                         )}

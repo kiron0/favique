@@ -55,6 +55,15 @@ const creationTools: Tool[] = [
     badge: "Social preview",
     cta: "Create OG image",
   },
+  {
+    name: "Logo",
+    path: "/logo",
+    img: "/assets/covers/logo.svg",
+    description:
+      "Create a custom text logo with your colors, typography, and roundness, then export PNG and SVG assets.",
+    badge: "Brand asset",
+    cta: "Create logo",
+  },
 ]
 
 const utilityTools: Tool[] = [
@@ -110,6 +119,9 @@ export function Home() {
           </Button>
           <Button asChild variant="outline">
             <Link href="/og">Create OG image</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/logo">Create logo</Link>
           </Button>
         </section>
 
