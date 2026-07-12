@@ -88,6 +88,8 @@ export function Logos() {
   }) as UseFormReturn<LogoFormSchema>
   const formValues = useWatch({ control: form.control })
   const hasSyncedFormValues = React.useRef(false)
+  const skipNextFormSync = React.useRef(false)
+  const canvasUpdateId = React.useRef(0)
   const selectedFontFamily = useWatch({
     control: form.control,
     name: "fontFamily",
@@ -168,6 +170,8 @@ export function Logos() {
   }
 
   const updateCanvas = React.useCallback(async () => {
+    const updateId = ++canvasUpdateId.current
+
     const performUpdate = async () => {
       const data = form.getValues()
 
@@ -247,6 +251,10 @@ export function Logos() {
 
       const exporter = new CanvasToSVG(canvas)
       const svgData = exporter.toSVGWithFullScreen()
+
+      // A slower font load from an older change must not replace newer output.
+      if (updateId !== canvasUpdateId.current) return
+
       setFiles({
         img: canvas.toDataURL("image/png"),
         svg: svgData,
@@ -266,25 +274,27 @@ export function Logos() {
     try {
       const randomValues = generateRandomLogo()
 
+      skipNextFormSync.current = true
       Object.entries(randomValues).forEach(([key, value]) => {
         form.setValue(key as keyof LogoFormSchema, value, {
           shouldDirty: true,
-          shouldTouch: true,
-          shouldValidate: true,
+          shouldTouch: false,
+          shouldValidate: false,
         })
       })
 
-      await form.trigger()
-
-      if ("requestIdleCallback" in window) {
-        requestIdleCallback(() => updateCanvas(), { timeout: 500 })
-      } else {
-        setTimeout(() => updateCanvas(), 0)
-      }
+      debouncedUpdateCanvas.cancel()
+      await updateCanvas()
     } finally {
       setRandomizing(false)
     }
-  }, [form, generateRandomLogo, updateCanvas, randomizing])
+  }, [
+    debouncedUpdateCanvas,
+    form,
+    generateRandomLogo,
+    updateCanvas,
+    randomizing,
+  ])
 
   React.useEffect(() => {
     form.reset(generateRandomLogo())
@@ -321,6 +331,11 @@ export function Logos() {
 
     if (!hasSyncedFormValues.current) {
       hasSyncedFormValues.current = true
+      return
+    }
+
+    if (skipNextFormSync.current) {
+      skipNextFormSync.current = false
       return
     }
 
