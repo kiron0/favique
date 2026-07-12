@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Emoji as EmojiProps } from "emojibase"
 
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -13,13 +14,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Banner } from "@/components/banner"
 import { Installation } from "@/components/installation"
 
@@ -130,35 +124,51 @@ export function Emoji() {
               . You should review the license before usage in your project.
             </p>
           </div>
-          <div className="space-y-2">
-            <Label>Category</Label>
+          <div className="space-y-3">
+            <div className="space-y-1">
+              <Label className="text-sm font-medium">Category</Label>
+              <p className="text-muted-foreground text-xs">
+                Pick category to filter emoji choices.
+              </p>
+            </div>
             {loading ? (
               <div className="text-muted-foreground flex h-10 w-full items-center justify-center rounded-md border">
                 Loading categories...
               </div>
             ) : (
-              <Select
-                onValueChange={setSelectedGroup}
-                value={selectedGroupValue}
-              >
-                <SelectTrigger className="w-full capitalize md:w-md">
-                  <SelectValue
-                    placeholder="Select an emoji group"
-                    className=""
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {groupFilters.map((group) => (
-                    <SelectItem
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {groupFilters.map((group) => {
+                  const active = group.val === selectedGroupValue
+
+                  return (
+                    <button
                       key={group.key}
-                      value={group.val}
-                      className="capitalize"
+                      type="button"
+                      onClick={() => setSelectedGroup(group.val)}
+                      className={cn(
+                        "rounded-2xl border p-4 text-left capitalize transition-all",
+                        active
+                          ? "border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2"
+                          : "bg-muted/30 hover:border-primary/40 hover:bg-muted/60"
+                      )}
+                      aria-pressed={active}
                     >
-                      {group.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-sm font-semibold">
+                          {group.label}
+                        </span>
+                        <span
+                          className={cn(
+                            "size-2.5 shrink-0 rounded-full",
+                            active ? "bg-primary" : "bg-muted-foreground/30"
+                          )}
+                          aria-hidden="true"
+                        />
+                      </div>
+                    </button>
+                  )
+                })}
+              </div>
             )}
           </div>
           {loading ? (
