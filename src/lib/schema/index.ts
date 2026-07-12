@@ -24,10 +24,21 @@ export const textIconFormSchema = z.object({
 })
 export type TextIconFormSchema = z.infer<typeof textIconFormSchema>
 
+export const LOGO_TEXT_MAX_LENGTH = 3
+export const BANNER_TEXT_MAX_LENGTH = 32
+
 export const logoFormSchema = z.object({
-  logoText: z.string().min(1, "Logo text is required"),
+  logoText: z
+    .string()
+    .trim()
+    .min(1, "Logo text is required")
+    .max(LOGO_TEXT_MAX_LENGTH, "Logo text must be 3 characters or fewer"),
   logoColor: z.string().min(1, "Logo color is required"),
-  bannerText: z.string().min(1, "Banner text is required"),
+  bannerText: z
+    .string()
+    .trim()
+    .min(1, "Banner text is required")
+    .max(BANNER_TEXT_MAX_LENGTH, "Banner text must be 32 characters or fewer"),
   bannerColor: z.string().min(1, "Banner color is required"),
   logoBackgroundColor: z.string().min(1, "Logo background color is required"),
   bannerBackgroundColor: z

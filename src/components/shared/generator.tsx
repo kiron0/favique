@@ -111,8 +111,10 @@ export function Generator() {
                         name="cornerRadius"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Background roundness</FormLabel>
-                            <div className="flex items-center gap-3">
+                            <FormLabel>
+                              Background roundness: {field.value}px
+                            </FormLabel>
+                            <div>
                               <FormControl>
                                 <Slider
                                   max={100}
@@ -123,20 +125,6 @@ export function Generator() {
                                   }
                                 />
                               </FormControl>
-                              <Input
-                                aria-label="Background roundness in pixels"
-                                type="number"
-                                min={0}
-                                max={100}
-                                value={field.value}
-                                onChange={(event) =>
-                                  field.onChange(Number(event.target.value))
-                                }
-                                className="w-24 shrink-0"
-                              />
-                              <span className="text-muted-foreground shrink-0 text-sm">
-                                px
-                              </span>
                             </div>
                             <FormMessage />
                           </FormItem>
@@ -173,8 +161,8 @@ export function Generator() {
                         name="fontSize"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Font size</FormLabel>
-                            <div className="flex items-center gap-3">
+                            <FormLabel>Font size: {field.value}px</FormLabel>
+                            <div>
                               <FormControl>
                                 <Slider
                                   max={512}
@@ -186,20 +174,6 @@ export function Generator() {
                                   }
                                 />
                               </FormControl>
-                              <Input
-                                aria-label="Font size in pixels"
-                                type="number"
-                                min={16}
-                                max={512}
-                                value={field.value}
-                                onChange={(event) =>
-                                  field.onChange(Number(event.target.value))
-                                }
-                                className="w-24 shrink-0"
-                              />
-                              <span className="text-muted-foreground shrink-0 text-sm">
-                                px
-                              </span>
                             </div>
                             <FormMessage />
                           </FormItem>

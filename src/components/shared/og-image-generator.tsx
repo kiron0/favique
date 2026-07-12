@@ -11,7 +11,12 @@ import { Loader2Icon, ShuffleIcon } from "lucide-react"
 import { useForm, UseFormReturn, useWatch } from "react-hook-form"
 import { useDebouncedCallback } from "use-debounce"
 
-import { LogoFormSchema, logoFormSchema } from "@/lib/schema"
+import {
+  BANNER_TEXT_MAX_LENGTH,
+  LOGO_TEXT_MAX_LENGTH,
+  LogoFormSchema,
+  logoFormSchema,
+} from "@/lib/schema"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -367,63 +372,73 @@ export function OgImageGenerator() {
                   onSubmit={form.handleSubmit(onSubmit)}
                   className="grid grid-cols-1 gap-8 lg:h-128 lg:grid-cols-3 lg:items-stretch lg:overflow-hidden"
                 >
-                  <ScrollArea className="order-2 lg:order-1 lg:h-full lg:min-h-0">
-                    <div className="grid grid-cols-1 gap-6 pr-4 pb-1">
-                      <>
-                        <FormField
-                          control={form.control}
-                          name="bannerText"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Banner Text</FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="text"
-                                  placeholder="Banner Text"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="bannerColor"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Banner Color</FormLabel>
-                              <FormControl>
-                                <ColorPicker {...field} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                        <FormField
-                          control={form.control}
-                          name="bannerBackgroundColor"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Banner Background Color</FormLabel>
-                              <FormControl>
-                                <ColorPicker {...field} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </>
+                  <ScrollArea className="order-2 min-w-0 lg:order-1 lg:h-full lg:min-h-0">
+                    <div className="grid min-w-0 grid-cols-1 gap-6 px-1 pr-5 pb-1">
+                      <FormField
+                        control={form.control}
+                        name="bannerText"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex justify-between gap-3">
+                              <span>Banner Text</span>
+                              <span className="text-muted-foreground font-normal tabular-nums">
+                                {field.value.length}/{BANNER_TEXT_MAX_LENGTH}
+                              </span>
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                type="text"
+                                placeholder="Banner Text"
+                                maxLength={BANNER_TEXT_MAX_LENGTH}
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="bannerColor"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Banner Color</FormLabel>
+                            <FormControl>
+                              <ColorPicker {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="bannerBackgroundColor"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Banner Background Color</FormLabel>
+                            <FormControl>
+                              <ColorPicker {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
                       <FormField
                         control={form.control}
                         name="logoText"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Logo Text</FormLabel>
+                            <FormLabel className="flex justify-between gap-3">
+                              <span>Logo Text</span>
+                              <span className="text-muted-foreground font-normal tabular-nums">
+                                {field.value.length}/{LOGO_TEXT_MAX_LENGTH}
+                              </span>
+                            </FormLabel>
                             <FormControl>
                               <Input
                                 type="text"
                                 placeholder="Logo Text"
+                                maxLength={LOGO_TEXT_MAX_LENGTH}
                                 {...field}
                               />
                             </FormControl>
