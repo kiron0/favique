@@ -10,12 +10,6 @@
 !.yarn/releases
 !.yarn/versions
 
-package-lock.json
-yarn.lock
-bun.lockb
-pnpm-lock.yaml
-bun.lock
-
 # testing
 /coverage
 
