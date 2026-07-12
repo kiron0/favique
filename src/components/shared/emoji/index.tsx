@@ -132,9 +132,7 @@ export function Emoji() {
               </p>
             </div>
             {loading ? (
-              <div className="text-muted-foreground flex h-10 w-full items-center justify-center rounded-md border">
-                Loading categories...
-              </div>
+              <CategorySkeleton />
             ) : (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 {groupFilters.map((group) => {
@@ -172,9 +170,7 @@ export function Emoji() {
             )}
           </div>
           {loading ? (
-            <div className="text-muted-foreground flex h-20 w-full items-center justify-center overflow-hidden rounded-md border p-1">
-              Loading emojis...
-            </div>
+            <EmojiGridSkeleton />
           ) : loadError ? (
             <div
               role="alert"
@@ -223,6 +219,47 @@ export function Emoji() {
         </div>
         <Installation />
       </div>
+    </div>
+  )
+}
+
+function CategorySkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading emoji categories"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+    >
+      {Array.from({ length: 10 }).map((_, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className="bg-muted/30 flex min-h-14 animate-pulse items-center justify-between rounded-2xl border p-4"
+        >
+          <span className="bg-muted-foreground/15 h-3.5 w-2/3 rounded" />
+          <span className="bg-muted-foreground/15 size-2.5 rounded-full" />
+        </div>
+      ))}
+      <span className="sr-only">Loading emoji categories…</span>
+    </div>
+  )
+}
+
+function EmojiGridSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading emojis"
+      className="flex flex-wrap items-center gap-3"
+    >
+      {Array.from({ length: 36 }).map((_, index) => (
+        <span
+          key={index}
+          aria-hidden="true"
+          className="bg-muted/50 size-14 animate-pulse rounded-md border"
+        />
+      ))}
+      <span className="sr-only">Loading emojis…</span>
     </div>
   )
 }
