@@ -41,7 +41,13 @@ interface ConverterState {
   }
 }
 
-const ACCEPTED_FORMATS = ["PNG", "JPG", "JPEG", "SVG"] as const
+const ACCEPTED_FORMATS = ["PNG", "JPG", "JPEG", "WEBP", "SVG"] as const
+const ACCEPTED_IMAGE_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/svg+xml",
+])
 const MAX_FILE_SIZE_LABEL = `${Math.round((MAX_FILE_SIZE / 1024 / 1024) * 10) / 10}MB`
 const steps = [
   "Upload a square or high-resolution image",
@@ -143,9 +149,7 @@ export function Converter() {
         })
       }
 
-      if (
-        !["image/png", "image/jpeg", "image/svg+xml"].includes(nextFile.type)
-      ) {
+      if (!ACCEPTED_IMAGE_TYPES.has(nextFile.type)) {
         updateState({ dragActive: false })
         return notifyError({
           title: "Unsupported file type",
@@ -169,7 +173,7 @@ export function Converter() {
         notifyError({
           title: "Image could not be read",
           description:
-            "The file may be corrupt. Export it again as PNG, JPG, or SVG.",
+            "The file may be corrupt. Export it again as PNG, JPG, WebP, or SVG.",
         })
       }
       image.src = objectUrl
@@ -331,7 +335,7 @@ export function Converter() {
 
                 <Input
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg"
                   onChange={handleChange}
                   className="hidden"
                   id="file-upload"

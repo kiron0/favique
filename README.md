@@ -4,7 +4,7 @@ Favique is a modern favicon generator that allows you to create a complete favic
 
 ## Features
 
-- **Image to Favicon**: Upload your own image or logo and convert it to a favicon pack.
+- **Image to Favicon**: Convert PNG, JPG/JPEG, WebP, or SVG input into a PNG/ICO favicon pack.
 - **Text to Favicon**: Generate a favicon from custom text, with options for fonts, colors, and shapes.
 - **Emoji Favicons**: Choose from hundreds of emojis to create a unique favicon.
 - **Open Graph Generator**: Create a branded social preview image with customizable text and colors.

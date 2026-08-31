@@ -15,7 +15,7 @@ const Converter = dynamic(
 
 const title = "Favicon Generator - Image to Favicon"
 const description =
-  "Quickly generate your favicon from an image by uploading your image below. Download your favicon in the most up to date formats."
+  "Convert PNG, JPG, WebP, or SVG images into a complete PNG and ICO favicon pack."
 const ogImage = getOgImageUrl(title, description)
 
 export const metadata: Metadata = {
@@ -28,6 +28,7 @@ export const metadata: Metadata = {
     "favicon from image",
     "png to favicon",
     "jpg to favicon",
+    "webp to favicon",
     "svg to favicon",
     ...siteConfig.keywords,
   ],
