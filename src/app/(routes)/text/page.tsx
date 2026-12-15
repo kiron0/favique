@@ -3,6 +3,8 @@ import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
+
 const Generator = dynamic(
   () =>
     import("@/components/shared/generator").then((mod) => ({
@@ -13,10 +15,8 @@ const Generator = dynamic(
   }
 )
 
-const title = "Favicon Generator - Text to Favicon"
-const description =
-  "Quickly generate your favicon from text by selecting the text, fonts, and colors. Download your favicon in the most up-to-date formats."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["text"]
+const ogImage = getOgImageUrl("text")
 
 export const metadata: Metadata = {
   title,

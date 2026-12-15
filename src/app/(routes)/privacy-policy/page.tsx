@@ -2,12 +2,11 @@ import type { Metadata } from "next"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
 import { PrivacyPolicy } from "@/components/shared/privacy-policy"
 
-const title = "Privacy Policy"
-const description =
-  "This Privacy Policy explains how we collect, use, and protect your information when you use our website. We are committed to safeguarding your privacy and ensuring that your personal information is handled responsibly."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["privacy-policy"]
+const ogImage = getOgImageUrl("privacy-policy")
 
 export const metadata: Metadata = {
   title,

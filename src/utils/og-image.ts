@@ -1,7 +1,7 @@
 import { siteConfig } from "@/config"
 
-export function getOgImageUrl(title: string, description: string) {
-  const params = new URLSearchParams({ title, description })
+import { OgPage } from "@/config/og"
 
-  return `${siteConfig.baseUrl}/api/og?${params.toString()}`
+export function getOgImageUrl(page: OgPage) {
+  return `${siteConfig.baseUrl}/api/og/${page}`
 }

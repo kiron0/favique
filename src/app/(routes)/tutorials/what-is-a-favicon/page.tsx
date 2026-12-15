@@ -2,15 +2,14 @@ import { type Metadata } from "next"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
 import { ArticleStructuredData } from "@/components/article-structured-data"
 import { Banner } from "@/components/banner"
 import { BreadcrumbStructuredData } from "@/components/breadcrumb-structured-data"
 import { WhatIsAFavicon } from "@/components/shared/tutorials/what-is-a-favicon"
 
-const title = "What is a Favicon? - Complete Guide"
-const description =
-  "Learn what a favicon is, why it's important, and how to create one for your website. Complete guide to favicons for web developers."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["what-is-a-favicon"]
+const ogImage = getOgImageUrl("what-is-a-favicon")
 
 export const metadata: Metadata = {
   title,

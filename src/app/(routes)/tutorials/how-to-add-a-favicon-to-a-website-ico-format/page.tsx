@@ -2,16 +2,14 @@ import { type Metadata } from "next"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
 import { ArticleStructuredData } from "@/components/article-structured-data"
 import { Banner } from "@/components/banner"
 import { BreadcrumbStructuredData } from "@/components/breadcrumb-structured-data"
 import { TutorialsIco } from "@/components/shared/tutorials/tutorials-ico"
 
-const title =
-  "How to Add a Favicon to a Website (ICO Format) - Step by Step Guide"
-const description =
-  "Learn how to add a favicon to your website in ICO format. This tutorial will guide you through the process step by step with examples."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["favicon-ico-format"]
+const ogImage = getOgImageUrl("favicon-ico-format")
 
 export const metadata: Metadata = {
   title,

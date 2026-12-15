@@ -2,15 +2,14 @@ import { type Metadata } from "next"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
 import { ArticleStructuredData } from "@/components/article-structured-data"
 import { Banner } from "@/components/banner"
 import { BreadcrumbStructuredData } from "@/components/breadcrumb-structured-data"
 import { SquareSpace } from "@/components/shared/tutorials/square-space"
 
-const title = "How to Add a Favicon to SquareSpace - Complete Guide"
-const description =
-  "Learn how to add a favicon to your SquareSpace website. This tutorial will guide you through the process step by step with screenshots."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["squarespace-favicon"]
+const ogImage = getOgImageUrl("squarespace-favicon")
 
 export const metadata: Metadata = {
   title,

@@ -3,6 +3,8 @@ import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
+
 const OgImageGenerator = dynamic(
   () =>
     import("@/components/shared/og-image-generator").then((mod) => ({
@@ -13,10 +15,8 @@ const OgImageGenerator = dynamic(
   }
 )
 
-const title = "Open Graph Image Generator - Create Social Preview Images"
-const description =
-  "Create a branded Open Graph image with custom text, colors, typography, and roundness. Export it as PNG and SVG."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["og"]
+const ogImage = getOgImageUrl("og")
 
 export const metadata: Metadata = {
   title,

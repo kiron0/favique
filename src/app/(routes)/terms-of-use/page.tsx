@@ -2,12 +2,11 @@ import type { Metadata } from "next"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
 import { TermsOfUse } from "@/components/shared/terms-of-use"
 
-const title = "Terms of Use"
-const description =
-  "These Terms of Use govern your use of our website and services. By accessing or using our website, you agree to comply with these terms. If you do not agree with any part of these terms, you must not use our website."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["terms-of-use"]
+const ogImage = getOgImageUrl("terms-of-use")
 
 export const metadata: Metadata = {
   title,

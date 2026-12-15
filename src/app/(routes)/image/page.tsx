@@ -3,6 +3,8 @@ import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
+
 const Converter = dynamic(
   () =>
     import("@/components/shared/converter").then((mod) => ({
@@ -13,10 +15,8 @@ const Converter = dynamic(
   }
 )
 
-const title = "Favicon Generator - Image to Favicon"
-const description =
-  "Convert PNG, JPG, WebP, or SVG images into a complete PNG and ICO favicon pack."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["image"]
+const ogImage = getOgImageUrl("image")
 
 export const metadata: Metadata = {
   title,

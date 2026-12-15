@@ -3,6 +3,8 @@ import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
+
 const Colors = dynamic(
   () =>
     import("@/components/shared/colors").then((mod) => ({
@@ -13,10 +15,8 @@ const Colors = dynamic(
   }
 )
 
-const title = "Color Converter - HEX, RGB, HSL, OKLCH"
-const description =
-  "Convert colors between HEX, RGB, HSL, and OKLCH formats quickly and easily. Free online color converter tool."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["colors"]
+const ogImage = getOgImageUrl("colors")
 
 export const metadata: Metadata = {
   title,

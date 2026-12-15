@@ -2,12 +2,11 @@ import type { Metadata } from "next"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
 import { Tutorials } from "@/components/shared/tutorials"
 
-const title = "Favicon Tutorials - How to Add Favicon to Website"
-const description =
-  "Want to learn how to install a favicon on your website? Interested in how the .ico format works? We've created easy, but comprehensive tutorials!"
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["tutorials"]
+const ogImage = getOgImageUrl("tutorials")
 
 export const metadata: Metadata = {
   title,

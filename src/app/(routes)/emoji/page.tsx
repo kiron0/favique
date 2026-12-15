@@ -3,6 +3,8 @@ import dynamic from "next/dynamic"
 import { siteConfig } from "@/config"
 import { getOgImageUrl } from "@/utils/og-image"
 
+import { ogPages } from "@/config/og"
+
 const Emoji = dynamic(
   () =>
     import("@/components/shared/emoji").then((mod) => ({ default: mod.Emoji })),
@@ -11,10 +13,8 @@ const Emoji = dynamic(
   }
 )
 
-const title = "Favicon Generator - Emoji to Favicon"
-const description =
-  "Want to use an emoji for your favicon? Choose from a list of hundreds of emojis to generate a favicon for your website."
-const ogImage = getOgImageUrl(title, description)
+const { title, description } = ogPages["emoji"]
+const ogImage = getOgImageUrl("emoji")
 
 export const metadata: Metadata = {
   title,
