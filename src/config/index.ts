@@ -34,7 +34,7 @@ export const siteConfig = {
     "favicon builder",
     "favicon download",
   ],
-  logo: "/android-chrome-512x512.png",
+  logo: "/logo.png",
   ogImage: "/og.png",
   baseUrl: "https://favique.kiron.dev",
 }

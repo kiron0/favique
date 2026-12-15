@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
 import { ImageResponse } from "next/og"
 
 interface OgCardProps {
@@ -5,13 +7,23 @@ interface OgCardProps {
   description: string
 }
 
-export function renderOgCard({ title, description }: OgCardProps) {
+let logoDataUrl: Promise<string> | null = null
+
+function getLogoDataUrl() {
+  logoDataUrl ??= readFile(join(process.cwd(), "public", "logo.png")).then(
+    (file) => `data:image/png;base64,${file.toString("base64")}`
+  )
+  return logoDataUrl
+}
+
+export async function renderOgCard({ title, description }: OgCardProps) {
+  const logo = await getLogoDataUrl()
+
   return new ImageResponse(
     <div
       style={{
-        alignItems: "flex-start",
-        background: "linear-gradient(135deg, #09090b 0%, #312e81 100%)",
-        color: "white",
+        background: "#fafafa",
+        color: "#171717",
         display: "flex",
         flexDirection: "column",
         height: "100%",
@@ -20,39 +32,17 @@ export function renderOgCard({ title, description }: OgCardProps) {
         width: "100%",
       }}
     >
-      <div
-        style={{
-          alignItems: "center",
-          display: "flex",
-          fontSize: 30,
-          fontWeight: 700,
-          gap: 18,
-        }}
-      >
-        <div
-          style={{
-            alignItems: "center",
-            background: "#fff",
-            borderRadius: 18,
-            color: "#312e81",
-            display: "flex",
-            height: 64,
-            justifyContent: "center",
-            width: 64,
-          }}
-        >
-          F
-        </div>
-        Favique
+      <div style={{ alignItems: "center", display: "flex", gap: 16 }}>
+        <img src={logo} width={56} height={56} alt="" />
+        <div style={{ display: "flex", fontSize: 36 }}>favique</div>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
         <div
           style={{
             display: "flex",
-            fontSize: title.length > 55 ? 54 : 66,
-            fontWeight: 800,
-            letterSpacing: "-0.04em",
-            lineHeight: 1.05,
+            fontSize: title.length > 55 ? 54 : 64,
+            letterSpacing: "-0.02em",
+            lineHeight: 1.08,
             maxWidth: 1040,
           }}
         >
@@ -60,15 +50,18 @@ export function renderOgCard({ title, description }: OgCardProps) {
         </div>
         <div
           style={{
-            color: "#d4d4d8",
+            color: "#525252",
             display: "flex",
             fontSize: 28,
-            lineHeight: 1.35,
-            maxWidth: 980,
+            lineHeight: 1.4,
+            maxWidth: 960,
           }}
         >
           {description}
         </div>
+      </div>
+      <div style={{ color: "#737373", display: "flex", fontSize: 22 }}>
+        favique.kiron.dev
       </div>
     </div>,
     { height: 630, width: 1200 }
