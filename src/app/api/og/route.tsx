@@ -7,6 +7,6 @@ export const dynamic = "force-static"
 export function GET() {
   return renderOgCard({
     title: siteConfig.slogan,
-    description: "Create polished favicon assets.",
+    description: "Create polished favicon assets",
   })
 }

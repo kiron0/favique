@@ -3,7 +3,8 @@ export const siteConfig = {
   capitalizeName: "Favique",
   description:
     "Favique is a favicon generator that allows you to create a favicon pack with a single click. It is built with favium npm package. It is a great tool for web developers and designers who want to create a favicon pack quickly and easily.",
-  slogan: "The best Favicon Generator (completely free)",
+  slogan:
+    "Free favicon generator: image, text or emoji to a complete favicon pack",
   author: {
     name: "Toufiq Hasan Kiron",
   },

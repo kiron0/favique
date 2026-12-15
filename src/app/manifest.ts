@@ -3,7 +3,7 @@ import { siteConfig } from "@/config"
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${siteConfig.slogan} - ${siteConfig.name}`,
+    name: `${siteConfig.capitalizeName} - Free favicon generator`,
     short_name: siteConfig.capitalizeName,
     description: siteConfig.description,
     start_url: "/",
