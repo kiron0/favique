@@ -21,6 +21,7 @@ import { notifyError } from "@/components/toast"
 
 import {
   getInputValue,
+  getReadableTextColor,
   hslToRgb,
   oklabToRgb,
   oklchToOklab,
@@ -132,7 +133,10 @@ function ColorPicker({
           aria-label={`Select color, current color is ${value}`}
         >
           {showValueLabel && (
-            <span className="absolute inset-0 flex items-center justify-center font-semibold uppercase">
+            <span
+              className="absolute inset-0 flex items-center justify-center font-mono text-sm font-medium uppercase"
+              style={{ color: getReadableTextColor(value) }}
+            >
               {value}
             </span>
           )}

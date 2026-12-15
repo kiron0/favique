@@ -70,7 +70,7 @@ export default function Page() {
       <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
         <Banner
           label="Tutorials"
-          title="Add a favicon to a SquareSpace website."
+          title="Add a favicon to a SquareSpace website"
           description="Use this guide to upload and apply a favicon inside SquareSpace without touching custom code."
           steps={[
             "Open the favicon settings in SquareSpace",

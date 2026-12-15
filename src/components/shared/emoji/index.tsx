@@ -91,16 +91,14 @@ export function Emoji() {
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
         label="Favicon Generator"
-        title="Generate a favicon from emoji."
+        title="Generate a favicon from emoji"
         description="Choose a Twemoji graphic, preview it, and download a complete favicon pack."
         steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
         <div className="mx-4 flex-col space-y-8 xl:mx-0">
           <div className="space-y-6">
-            <h2 className="text-xl leading-none font-bold md:text-2xl">
-              Emoji Favicons
-            </h2>
+            <h2 className="text-xl leading-none md:text-2xl">Emoji Favicons</h2>
             <p className="text-muted-foreground text-sm">
               The emoji graphics are from the open source project{" "}
               <a
@@ -144,21 +142,21 @@ export function Emoji() {
                       type="button"
                       onClick={() => setSelectedGroup(group.val)}
                       className={cn(
-                        "rounded-2xl border p-4 text-left capitalize transition-all",
+                        "rounded-xl border p-4 text-left capitalize transition-colors duration-150",
                         active
-                          ? "border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2"
+                          ? "border-brand bg-brand/5 ring-brand/20 ring-2"
                           : "bg-muted/30 hover:border-primary/40 hover:bg-muted/60"
                       )}
                       aria-pressed={active}
                     >
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm font-semibold">
+                        <span className="text-sm font-medium">
                           {group.label}
                         </span>
                         <span
                           className={cn(
                             "size-2.5 shrink-0 rounded-full",
-                            active ? "bg-primary" : "bg-muted-foreground/30"
+                            active ? "bg-brand" : "bg-muted-foreground/30"
                           )}
                           aria-hidden="true"
                         />
@@ -234,7 +232,7 @@ function CategorySkeleton() {
         <div
           key={index}
           aria-hidden="true"
-          className="bg-muted/30 flex min-h-14 animate-pulse items-center justify-between rounded-2xl border p-4"
+          className="bg-muted/30 flex min-h-14 animate-pulse items-center justify-between rounded-xl border p-4"
         >
           <span className="bg-muted-foreground/15 h-3.5 w-2/3 rounded" />
           <span className="bg-muted-foreground/15 size-2.5 rounded-full" />

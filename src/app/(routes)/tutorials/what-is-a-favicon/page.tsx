@@ -71,7 +71,7 @@ export default function Page() {
       <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
         <Banner
           label="Tutorials"
-          title="Learn what a favicon is and why it matters."
+          title="Learn what a favicon is and why it matters"
           description="Understand what favicons do, where they appear, and why they are part of a complete web presence."
           steps={[
             "Understand what a favicon is",

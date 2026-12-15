@@ -11,7 +11,7 @@ const images = [
 export function WhatIsAFavicon() {
   return (
     <div className="w-full max-w-4xl space-y-4 md:space-y-6">
-      <h1 className="text-xl font-bold md:text-2xl">What is a favicon?</h1>
+      <h2 className="text-xl md:text-2xl">What is a favicon?</h2>
       <p>
         A favicon is a small icon or collection of icons associated with a
         website, web page, or web application. It&apos;s displayed within the
@@ -45,9 +45,7 @@ export function WhatIsAFavicon() {
         width={1920}
         height={1080}
       />
-      <h1 className="text-xl font-bold md:text-2xl">
-        What is a favicon used for?
-      </h1>
+      <h2 className="text-xl md:text-2xl">What is a favicon used for?</h2>
       <p>
         A favicon is used to help users visually identify websites, web pages,
         and web applications more easily within browser tabs, bookmarks,
@@ -68,9 +66,9 @@ export function WhatIsAFavicon() {
         width={1920}
         height={1080}
       />
-      <h1 className="text-xl font-bold md:text-2xl">
+      <h2 className="text-xl md:text-2xl">
         What are alternative names for favicon?
-      </h1>
+      </h2>
       <p>
         Some alternative names for favicon are browser icon, favorite icon,
         shortcut icon, tab icon, URL icon, and bookmark icon. The word favicon
@@ -78,10 +76,10 @@ export function WhatIsAFavicon() {
         Explorer&apos;s &quot;Favorites&quot; feature which most modern browsers
         call &quot;bookmarks”.
       </p>
-      <h1 className="text-xl font-bold md:text-2xl">
+      <h2 className="text-xl md:text-2xl">
         What are common favicon file formats?
-      </h1>
-      <h2 className="text-lg font-bold md:text-xl">ICO - favicon.ico</h2>
+      </h2>
+      <h3 className="text-lg md:text-xl">ICO - favicon.ico</h3>
       <p>
         The most common favicon formats are ICO, PNG, and SVG, but there are
         additional formats for specific browsers or devices. The ICO file format
@@ -94,7 +92,7 @@ export function WhatIsAFavicon() {
         an optimal way. The ICO format is supported by all browsers and
         it&apos;s the only format that IE5 through IE10 supports.
       </p>
-      <h2 className="text-lg font-bold md:text-xl">PNG - favicon.png</h2>
+      <h3 className="text-lg md:text-xl">PNG - favicon.png</h3>
       <p>
         The PNG format is a nice format because it&apos;s a format that most
         people are used to and doesn&apos;t require any special tools to create.
@@ -105,7 +103,7 @@ export function WhatIsAFavicon() {
         than the ICO format. The disadvantage of the PNG format is that
         it&apos;s not compatible with IE5 through IE10.
       </p>
-      <h2 className="text-lg font-bold md:text-xl">SVG - favicon.svg</h2>
+      <h3 className="text-lg md:text-xl">SVG - favicon.svg</h3>
       <p>
         The SVG format has benefits over the PNG and ICO formats, but
         doesn&apos;t have great browser support yet. SVG files are very
@@ -113,9 +111,7 @@ export function WhatIsAFavicon() {
         quality is superb without sacrificing load times for heavy images. Only
         Chrome, Firefox, and Opera support SVG format favicons.
       </p>
-      <h1 className="text-xl font-bold md:text-2xl">
-        What are common favicon sizes?
-      </h1>
+      <h2 className="text-xl md:text-2xl">What are common favicon sizes?</h2>
       <p>It’s important to note that your favicon needs to be square. </p>
       <p>
         For ICO format the recommended sizes are 16x16, 32x32, and 48x48 pixels.
@@ -124,9 +120,9 @@ export function WhatIsAFavicon() {
         For PNG format the recommended sizes are 16x16 and 32x32, but browsers
         will accept any square PNG image.
       </p>
-      <h1 className="text-xl font-bold md:text-2xl">
+      <h2 className="text-xl md:text-2xl">
         Do favicons affect search engine optimization or SEO?
-      </h1>
+      </h2>
       <p>
         The presence of a favicon can indirectly affect SEO. Some search
         engines, such as DuckDuckGo, display the favicon within the search

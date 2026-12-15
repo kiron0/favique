@@ -284,7 +284,7 @@ export function Converter() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 p-4 xl:p-0">
         <Banner
           label="Favicon Converter"
-          title="Turn an image into a complete favicon pack."
+          title="Turn an image into a complete favicon pack"
           description="Upload a logo, icon, or square image and download the favicon files needed for modern browsers. Add manifest names only if you want them included in the generated package."
           steps={[...steps]}
         />
@@ -292,7 +292,7 @@ export function Converter() {
         <section className="w-full space-y-6">
           <Card className="border-none shadow-sm">
             <CardHeader className="space-y-2">
-              <CardTitle className="text-xl font-bold md:text-2xl">
+              <CardTitle className="text-xl md:text-2xl">
                 Upload image
               </CardTitle>
               <CardDescription className="text-sm">
@@ -364,7 +364,7 @@ export function Converter() {
                       key={item.label}
                       className="bg-muted/20 space-y-1 rounded-xl border p-4"
                     >
-                      <p className="text-muted-foreground text-xs uppercase">
+                      <p className="text-muted-foreground text-xs">
                         {item.label}
                       </p>
                       <p className="text-sm font-medium break-all">
@@ -380,9 +380,7 @@ export function Converter() {
           {file && (
             <Card className="border-none shadow-sm">
               <CardHeader className="space-y-2">
-                <CardTitle className="text-lg font-semibold">
-                  Manifest options
-                </CardTitle>
+                <CardTitle className="text-lg">Manifest options</CardTitle>
                 <CardDescription className="text-sm">
                   Add app name fields to `manifest.webmanifest` only if you need
                   them.
@@ -464,9 +462,7 @@ export function Converter() {
         {file && (
           <Card className="border-none shadow-sm">
             <CardHeader className="space-y-2">
-              <CardTitle className="text-lg font-semibold">
-                Download package
-              </CardTitle>
+              <CardTitle className="text-lg">Download package</CardTitle>
               <CardDescription className="text-sm">
                 Your ZIP includes the core favicon files plus a manifest and
                 README.

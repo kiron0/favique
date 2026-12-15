@@ -394,7 +394,7 @@ export function Colors() {
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
         label="Color Converter"
-        title="Convert colors between common formats."
+        title="Convert colors between common formats"
         description="Work with HEX, RGB, HSL, and OKLCH values in one place, with live preview and copyable output."
         steps={[...steps]}
       />
@@ -402,8 +402,8 @@ export function Colors() {
         <div className="mx-3 xl:mx-0">
           <Card className="w-full border-none">
             <CardHeader>
-              <CardTitle className="text-xl font-bold md:text-2xl">
-                Color Converter
+              <CardTitle className="text-xl md:text-2xl">
+                Color converter
               </CardTitle>
               <CardDescription className="text-sm">
                 Enter a color value, adjust it with the picker, and copy the
@@ -414,7 +414,7 @@ export function Colors() {
               <div className="space-y-6">
                 <div className="space-y-3">
                   <div className="space-y-1">
-                    <Label className="text-sm font-medium">Input Format</Label>
+                    <Label className="text-sm font-medium">Input format</Label>
                     <p className="text-muted-foreground text-xs">
                       Pick format. Same color preserved on switch.
                     </p>
@@ -433,21 +433,21 @@ export function Colors() {
                           type="button"
                           onClick={() => handleFormatChange(format)}
                           className={cn(
-                            "rounded-2xl border p-4 text-left transition-all",
+                            "rounded-xl border p-4 text-left transition-colors duration-150",
                             active
-                              ? "border-primary bg-primary/5 ring-primary/20 shadow-sm ring-2"
+                              ? "border-brand bg-brand/5 ring-brand/20 ring-2"
                               : "bg-muted/30 hover:border-primary/40 hover:bg-muted/60"
                           )}
                           aria-pressed={active}
                         >
                           <div className="flex items-center justify-between gap-3">
-                            <span className="text-sm font-semibold">
+                            <span className="text-sm font-medium">
                               {details.label}
                             </span>
                             <span
                               className={cn(
                                 "h-2.5 w-2.5 rounded-full",
-                                active ? "bg-primary" : "bg-muted-foreground/30"
+                                active ? "bg-brand" : "bg-muted-foreground/30"
                               )}
                               aria-hidden="true"
                             />
@@ -461,14 +461,14 @@ export function Colors() {
                   </div>
                 </div>
 
-                <div className="bg-muted/20 rounded-2xl border p-4 sm:p-5">
+                <div className="bg-muted/20 rounded-xl border p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <Label
                         htmlFor="color-input"
                         className="text-sm font-medium"
                       >
-                        Color Value
+                        Color value
                       </Label>
                       <p className="text-muted-foreground text-xs">
                         {formatDetails.syntax}
@@ -602,7 +602,7 @@ export function Colors() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <Label className="text-sm font-medium">
-                      Quick Examples
+                      Quick examples
                     </Label>
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -630,8 +630,8 @@ export function Colors() {
           {isValid && (
             <Card className="w-full border-none">
               <CardHeader>
-                <CardTitle className="text-xl font-bold md:text-2xl">
-                  Converted Colors
+                <CardTitle className="text-xl md:text-2xl">
+                  Converted colors
                 </CardTitle>
                 <CardDescription className="text-sm">
                   Copy the exact output you need for CSS, design tokens, or
@@ -643,25 +643,25 @@ export function Colors() {
                   id="hex"
                   label="HEX"
                   value={hex || ""}
-                  copyMessage="HEX copied!"
+                  copyMessage="HEX copied"
                 />
                 <CopyableField
                   id="rgb"
                   label="RGB"
                   value={rgbDisplay}
-                  copyMessage="RGB copied!"
+                  copyMessage="RGB copied"
                 />
                 <CopyableField
                   id="hsl"
                   label="HSL"
                   value={hslDisplay}
-                  copyMessage="HSL copied!"
+                  copyMessage="HSL copied"
                 />
                 <CopyableField
                   id="oklch"
                   label="OKLCH"
                   value={oklchDisplay}
-                  copyMessage="OKLCH copied!"
+                  copyMessage="OKLCH copied"
                 />
               </CardContent>
             </Card>
@@ -670,7 +670,7 @@ export function Colors() {
           {!isValid && inputText.trim() && (
             <Card className="border-destructive/50 bg-destructive/5 w-full">
               <CardHeader>
-                <CardTitle className="text-xl font-bold md:text-2xl">
+                <CardTitle className="text-xl md:text-2xl">
                   Invalid color
                 </CardTitle>
                 <CardDescription className="text-destructive text-sm">

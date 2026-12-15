@@ -4,7 +4,7 @@ import { notifyError, notifySuccess } from "@/components/toast"
 
 export function useCopyToClipboard(
   text: string,
-  copyMessage = "Copied to clipboard!"
+  copyMessage = "Copied to clipboard"
 ) {
   const [isCopied, setIsCopied] = React.useState(false)
   const timeoutRef = React.useRef<NodeJS.Timeout | null>(null)

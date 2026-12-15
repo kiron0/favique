@@ -59,7 +59,7 @@ export function Installation() {
       className="max-w-4xl space-y-6"
     >
       <div className="space-y-2">
-        <h2 id="installation-title" className="text-2xl font-bold">
+        <h2 id="installation-title" className="text-2xl">
           Install your favicon
         </h2>
         <p className="text-muted-foreground">
@@ -70,7 +70,7 @@ export function Installation() {
 
       <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
         <div className="rounded-xl border p-4 md:h-76">
-          <p className="mb-3 font-semibold">Pack files</p>
+          <p className="mb-3 text-sm font-medium">Pack files</p>
           <pre className="text-muted-foreground overflow-x-auto text-xs leading-6">{`public/
 ├── android-chrome-192x192.png
 ├── android-chrome-512x512.png
@@ -97,10 +97,10 @@ export function Installation() {
                 aria-selected={active === guide}
                 onClick={() => setActive(guide)}
                 className={cn(
-                  "shrink-0 rounded-md px-3 py-2 text-sm",
+                  "shrink-0 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
                   active === guide
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted"
+                    ? "bg-brand/10 text-brand-ink"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
                 {guide}
@@ -122,16 +122,16 @@ export function Installation() {
       </div>
 
       <details className="rounded-xl border p-4">
-        <summary className="cursor-pointer font-semibold">
+        <summary className="cursor-pointer text-sm font-medium">
           Did this work? Troubleshooting
         </summary>
         <ul className="text-muted-foreground mt-3 list-disc space-y-2 pl-5 text-sm">
-          <li>Hard-refresh and clear browser favicon cache.</li>
-          <li>Confirm files return HTTP 200 at root paths.</li>
-          <li>Purge CDN cache after replacing existing assets.</li>
+          <li>Hard-refresh and clear the browser favicon cache</li>
+          <li>Confirm the files return HTTP 200 at their root paths</li>
+          <li>Purge the CDN cache after replacing existing assets</li>
           <li>
-            Apple touch icons may update only after removing and re-adding
-            shortcut.
+            Apple touch icons may update only after removing and re-adding the
+            home screen shortcut
           </li>
         </ul>
       </details>

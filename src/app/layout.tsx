@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Concert_One } from "next/font/google"
+import { Concert_One, Figtree } from "next/font/google"
 import Script from "next/script"
 import { siteConfig } from "@/config"
 import { Providers } from "@/providers"
@@ -12,7 +12,13 @@ const concertOne = Concert_One({
   weight: ["400"],
   subsets: ["latin"],
   display: "swap",
-  preload: true,
+  variable: "--font-concert-one",
+})
+
+const figtree = Figtree({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-figtree",
 })
 
 export const viewport: Viewport = {
@@ -101,7 +107,9 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
       </head>
-      <body className={cn("antialiased", concertOne.className)}>
+      <body
+        className={cn("antialiased", concertOne.variable, figtree.variable)}
+      >
         <a
           href="#main-content"
           className="focus:bg-background focus:text-foreground fixed top-2 left-2 z-100 -translate-y-20 rounded-md border px-4 py-3 font-medium shadow-lg transition-transform focus:translate-y-0"

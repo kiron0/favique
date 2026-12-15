@@ -22,7 +22,7 @@ function Logo({ href, className }: LogoProps) {
         alt=""
         className="w-6 rounded-sm object-cover md:w-7"
       />
-      <span className="text-xl font-semibold md:text-2xl">
+      <span className="font-display text-xl md:text-2xl">
         {siteConfig.name}
       </span>
     </>

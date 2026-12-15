@@ -45,7 +45,7 @@ export function Tutorials() {
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
         label="Tutorials"
-        title="Learn how favicon files work and how to install them."
+        title="Learn how favicon files work and how to install them"
         description="Want to learn how to install a favicon on your website? Interested in how the .ico format works? We've created easy, but comprehensive tutorials!"
         steps={[...steps]}
       />
@@ -53,7 +53,7 @@ export function Tutorials() {
         <div className="mx-4 flex-col space-y-12 xl:mx-0">
           {tutorials.map((tutorial, i) => (
             <div key={i} className="space-y-4">
-              <h2 className="text-xl leading-none font-bold md:text-2xl">
+              <h2 className="text-xl leading-none md:text-2xl">
                 {tutorial.title}
               </h2>
               <p className="text-muted-foreground text-sm md:text-base">

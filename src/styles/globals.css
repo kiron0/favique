@@ -6,8 +6,12 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-concert-one), var(--font-figtree), sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,6 +49,8 @@
 
 :root {
   --radius: 0.625rem;
+  --brand: #209cee;
+  --brand-ink: #1474b8;
   --background: oklch(1 0 0);
   --foreground: oklch(0.141 0.005 285.823);
   --card: oklch(1 0 0);
@@ -62,7 +68,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
+  --ring: var(--brand);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -79,6 +85,7 @@
 }
 
 .dark {
+  --brand-ink: #4fb1f2;
   --background: oklch(0.141 0.005 285.823);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.21 0.006 285.885);
@@ -96,7 +103,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.552 0.016 285.938);
+  --ring: var(--brand);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -117,8 +124,23 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
     overflow-wrap: anywhere;
+  }
+  h1,
+  h2,
+  h3,
+  [data-slot="card-title"],
+  .font-display {
+    font-family: var(--font-concert-one), var(--font-figtree), sans-serif;
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: 0;
+  }
+  code,
+  kbd,
+  pre {
+    @apply font-mono;
   }
   :focus-visible {
     @apply outline-ring outline-2 outline-offset-2;
@@ -171,18 +193,16 @@
   }
 
   /* Top Loader */
-  #nprogress .bar {
-    @apply !bg-primary;
-  }
-
   #nprogress .spinner-icon {
     @apply !border-l-primary !border-t-primary;
   }
 
+  #nprogress .bar {
+    @apply !bg-brand;
+  }
+
   #nprogress .peg {
-    box-shadow:
-      0 0 10px var(--primary),
-      0 0 5px var(--primary) !important;
+    box-shadow: none !important;
   }
 }
 

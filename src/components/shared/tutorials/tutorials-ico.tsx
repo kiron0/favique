@@ -19,9 +19,7 @@ export function TutorialsIco() {
         </Link>{" "}
         instead.
       </p>
-      <h1 className="text-xl font-bold md:text-2xl">
-        Step 1: Name Your Favicon
-      </h1>
+      <h2 className="text-xl md:text-2xl">Step 1: Name Your Favicon</h2>
       <p>
         Make sure that your favicon is named{" "}
         <TutorialsBadge>favicon.ico</TutorialsBadge>. The naming of the file is
@@ -29,9 +27,7 @@ export function TutorialsIco() {
         specific name. If you need to use a custom name then head to this
         advanced tutorial.
       </p>
-      <h1 className="text-xl font-bold md:text-2xl">
-        Step 2: Upload Your Favicon
-      </h1>
+      <h2 className="text-xl md:text-2xl">Step 2: Upload Your Favicon</h2>
       <p>
         Upload your favicon to your website&apos;s main or root directory. The
         file should be accessible at{" "}
@@ -42,26 +38,26 @@ export function TutorialsIco() {
         If you need to use a custom location then head to this advanced
         tutorial.
       </p>
-      <h1 className="text-xl font-bold md:text-2xl">Step 3: Testing</h1>
+      <h2 className="text-xl md:text-2xl">Step 3: Testing</h2>
       <p>
         Once you&apos;ve uploaded the favicon you should be able to verify that
         installation worked by viewing the favicon in the tab of the browser.
         Bookmark your webpage to validate that the favicon shows up in the
         bookmarks bar as well.
       </p>
-      <h1 className="text-xl font-bold md:text-2xl">Step 4: Debugging</h1>
-      <h2 className="text-lg font-bold md:text-xl">
+      <h2 className="text-xl md:text-2xl">Step 4: Debugging</h2>
+      <h3 className="text-lg md:text-xl">
         Why isn&apos;t my favicon being displayed?
-      </h2>
+      </h3>
       <p>
         The most likely scenario is that your favicon is misnamed or was
         installed in the wrong directory. Make sure that your favicon is
         accessible at{" "}
         <TutorialsBadge>yourwebsite.com/favicon.ico</TutorialsBadge>
       </p>
-      <h2 className="text-lg font-bold md:text-xl">
+      <h3 className="text-lg md:text-xl">
         Why isn&apos;t it displaying the latest version?
-      </h2>
+      </h3>
       <p>
         Web browsers cache the favicon and sometimes display older versions. You
         may need to clear your cache if seems like your favicon is not updating.

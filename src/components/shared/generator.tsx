@@ -75,7 +75,7 @@ export function Generator() {
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
         label="Favicon Generator"
-        title="Generate a favicon from text."
+        title="Generate a favicon from text"
         description="Quickly generate your favicon from text by selecting the text, fonts, and colors. Download your favicon in the most up-to-date formats."
         steps={[...steps]}
       />
@@ -84,8 +84,8 @@ export function Generator() {
           controls={
             <Card className="w-full border-none">
               <CardHeader>
-                <CardTitle className="text-xl font-bold md:text-2xl">
-                  Generate From Text
+                <CardTitle className="text-xl md:text-2xl">
+                  Generate from text
                 </CardTitle>
                 <CardDescription className="text-sm">
                   Generate a favicon from text by selecting the text, fonts, and
@@ -144,7 +144,7 @@ export function Generator() {
                         name="backgroundColor"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Background Color</FormLabel>
+                            <FormLabel>Background color</FormLabel>
                             <FormControl>
                               <ColorPicker {...field} />
                             </FormControl>
@@ -157,7 +157,7 @@ export function Generator() {
                         name="fontColor"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Text Color</FormLabel>
+                            <FormLabel>Text color</FormLabel>
                             <FormControl>
                               <ColorPicker {...field} />
                             </FormControl>
@@ -194,7 +194,7 @@ export function Generator() {
                         render={({ field }) => {
                           return (
                             <FormItem>
-                              <FormLabel>Font Family</FormLabel>
+                              <FormLabel>Font family</FormLabel>
                               <FormControl>
                                 <FontsSelection
                                   value={field.value}
@@ -213,7 +213,7 @@ export function Generator() {
                         name="fontWeight"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Font Weight</FormLabel>
+                            <FormLabel>Font weight</FormLabel>
                             <Select
                               onValueChange={field.onChange}
                               defaultValue={field.value}
@@ -264,7 +264,7 @@ export function Generator() {
                         {wantToAddSiteName && (
                           <div className="space-y-4">
                             <div className="space-y-2">
-                              <Label htmlFor="site-name">Site Name</Label>
+                              <Label htmlFor="site-name">Site name</Label>
                               <Input
                                 id="site-name"
                                 type="text"
@@ -281,7 +281,7 @@ export function Generator() {
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="site-short-name">
-                                Site Short Name
+                                Site short name
                               </Label>
                               <Input
                                 id="site-short-name"

@@ -71,7 +71,7 @@ export default function Page() {
       <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
         <Banner
           label="Tutorials"
-          title="Install a favicon using PNG format."
+          title="Install a favicon using PNG format"
           description="Follow the steps for adding PNG favicon assets to your website correctly."
           steps={[
             "Upload the PNG favicon files",

@@ -2,7 +2,7 @@
 
 import { Route } from "next"
 import Link from "next/link"
-import { ArrowRightIcon } from "lucide-react"
+import { ArrowRightIcon, CheckIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Banner } from "@/components/banner"
@@ -79,7 +79,7 @@ const utilityTools: Tool[] = [
 ]
 
 const steps = [
-  "Choose image, text, emoji, or logo",
+  "Choose an image, text, or emoji",
   "Edit with a live favicon preview",
   "Download the pack and install it",
 ] as const
@@ -90,32 +90,26 @@ export function Home() {
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-16 p-4 xl:p-0">
         <Banner
           label="Favicon Generator"
-          title="Create a complete favicon pack in seconds."
-          description="Start with an image, text, emoji, or logo. Preview every size, download one ready-to-use pack, then follow the installation guide."
+          title="Create a complete favicon pack in seconds"
+          description="Start with an image, text, or emoji. Preview every size, download one ready-to-use pack, then follow the installation guide."
           steps={[...steps]}
         />
 
         <section className="flex flex-wrap gap-3">
-          <Button asChild>
+          <Button asChild size="lg">
             <Link href="/image">
               Upload an image
               <ArrowRightIcon className="size-4" />
             </Link>
           </Button>
-          <Button asChild variant="outline">
-            <Link href="/text">Use text</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/emoji">Use emoji</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/og">Create OG image</Link>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/text">Start from text</Link>
           </Button>
         </section>
 
         <ul
           aria-label="Product benefits"
-          className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4"
+          className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-4"
         >
           {[
             "Free to use",
@@ -125,18 +119,21 @@ export function Home() {
           ].map((item) => (
             <li
               key={item}
-              className="bg-muted/30 rounded-xl border p-4 font-medium"
+              className="flex items-center gap-2 border-t pt-3 font-medium"
             >
-              ✓ {item}
+              <CheckIcon
+                aria-hidden="true"
+                className="text-brand-ink size-4 shrink-0"
+                strokeWidth={2}
+              />
+              {item}
             </li>
           ))}
         </ul>
 
         <section className="w-full space-y-6">
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold md:text-3xl">
-              Choose your starting point
-            </h2>
+            <h2 className="text-2xl md:text-3xl">Choose your starting point</h2>
             <p className="text-muted-foreground max-w-2xl text-sm md:text-base">
               Choose the workflow that matches what you have.
             </p>
@@ -158,11 +155,11 @@ export function Home() {
                 />
                 <div className="flex flex-1 flex-col justify-between gap-5 p-5">
                   <div className="space-y-3">
-                    <span className="text-muted-foreground inline-flex rounded-full border px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase">
+                    <p className="text-muted-foreground text-xs font-medium">
                       {item.badge}
-                    </span>
+                    </p>
                     <div className="space-y-2">
-                      <h3 className="text-xl font-semibold">{item.name}</h3>
+                      <h3 className="text-2xl">{item.name}</h3>
                       <p className="text-muted-foreground text-sm leading-6">
                         {item.description}
                       </p>
@@ -171,7 +168,7 @@ export function Home() {
 
                   <div className="flex items-center justify-between gap-4 border-t pt-4">
                     <span className="text-sm font-medium">{item.cta}</span>
-                    <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    <ArrowRightIcon className="text-muted-foreground group-hover:text-foreground size-4 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5" />
                   </div>
                 </div>
               </Link>
@@ -181,7 +178,7 @@ export function Home() {
 
         <section className="space-y-6">
           <div className="space-y-2">
-            <h2 className="text-2xl font-bold md:text-3xl">What you get</h2>
+            <h2 className="text-2xl md:text-3xl">What you get</h2>
             <p className="text-muted-foreground">
               One ZIP with assets and instructions for modern browsers and
               devices.
@@ -206,9 +203,7 @@ export function Home() {
 
         <section className="w-full space-y-6">
           <div>
-            <h2 className="text-2xl font-bold md:text-3xl">
-              Utilities and guides
-            </h2>
+            <h2 className="text-2xl md:text-3xl">Utilities and guides</h2>
           </div>
           <div className="grid gap-6 sm:grid-cols-2">
             {utilityTools.map((item) => (
@@ -225,7 +220,7 @@ export function Home() {
                   className="h-20 w-28 rounded-lg object-cover"
                 />
                 <div>
-                  <h3 className="font-semibold">{item.name}</h3>
+                  <h3 className="text-lg">{item.name}</h3>
                   <p className="text-muted-foreground mt-1 text-sm">
                     {item.description}
                   </p>

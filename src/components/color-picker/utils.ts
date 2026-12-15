@@ -164,3 +164,13 @@ export function getInputValue(inputType: string, value: string): string {
       return value
   }
 }
+
+export function getReadableTextColor(value: string): string {
+  const c = parseToRgb(value)
+  if (!c) return "#171717"
+  const channel = (v: number) =>
+    v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  const luminance =
+    0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b)
+  return luminance > 0.2 ? "#171717" : "#ffffff"
+}

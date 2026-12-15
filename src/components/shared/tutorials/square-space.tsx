@@ -8,7 +8,7 @@ import { CustomImage } from "@/components/custom-image"
 export function SquareSpace() {
   return (
     <div className="w-full max-w-4xl space-y-4 md:space-y-6">
-      <h1 className="text-xl font-bold md:text-2xl">Installation</h1>
+      <h2 className="text-xl md:text-2xl">Installation</h2>
       <p>
         So you&apos;ve created a new SquareSpace site and you&apos;re stuck with
         the dreaded default browser icon instead of a proper favicon. In this
@@ -24,9 +24,7 @@ export function SquareSpace() {
         width={1920}
         height={1080}
       />
-      <h1 className="text-xl font-bold md:text-2xl">
-        Step 1: Prepare your Favicon
-      </h1>
+      <h2 className="text-xl md:text-2xl">Step 1: Prepare your Favicon</h2>
       <p>
         This guide assumes you already have a favicon image also known as a
         browser icon. If you don&apos;t have one, head over to the{" "}
@@ -51,9 +49,9 @@ export function SquareSpace() {
         width={1920}
         height={1080}
       />
-      <h1 className="text-xl font-bold md:text-2xl">
+      <h2 className="text-xl md:text-2xl">
         Note: Limitations with SquareSpace
-      </h1>
+      </h2>
       <p>
         SquareSpace has limitations with adding custom favicons. SquareSpace
         allows for only one image to be uploaded. This means that you can&apos;t
@@ -61,9 +59,9 @@ export function SquareSpace() {
         these limitations {siteConfig.name} recommends using a large, square
         image, in PNG format.
       </p>
-      <h1 className="text-xl font-bold md:text-2xl">
+      <h2 className="text-xl md:text-2xl">
         Step 2: Navigate to the Design Section
-      </h1>
+      </h2>
       <p>
         While signed into your SquareSpace editor click on the
         &quot;Design&quot; link on the left hand side navigation.
@@ -77,9 +75,9 @@ export function SquareSpace() {
         width={1920}
         height={1080}
       />
-      <h1 className="text-xl font-bold md:text-2xl">
+      <h2 className="text-xl md:text-2xl">
         Step 3: Navigate to the Browser Icon Section
-      </h1>
+      </h2>
       <p>
         Next, in the Design section, click on &quot;Browser Icon&quot; on the
         left hand side navigation.
@@ -93,9 +91,7 @@ export function SquareSpace() {
         width={1920}
         height={1080}
       />
-      <h1 className="text-xl font-bold md:text-2xl">
-        Step 4: Upload your Favicon Image
-      </h1>
+      <h2 className="text-xl md:text-2xl">Step 4: Upload your Favicon Image</h2>
       <p>
         On the browser icon page you&apos;ll see a section to upload your
         favicon image. It may take a moment for SquareSpace to upload and
@@ -113,9 +109,7 @@ export function SquareSpace() {
         width={1920}
         height={1080}
       />
-      <h1 className="text-xl font-bold md:text-2xl">
-        Step 5: Preview your Browser Icon
-      </h1>
+      <h2 className="text-xl md:text-2xl">Step 5: Preview your Browser Icon</h2>
       <p>
         Open up an incognito window and navigate to your SquareSpace website. If
         everything was successful you should see the browser icon updated in the

@@ -45,10 +45,8 @@ export function Resources() {
   return (
     <section className="w-full space-y-6">
       <div className="space-y-2">
-        <p className="text-muted-foreground text-xs font-semibold tracking-[0.16em] uppercase">
-          Resources
-        </p>
-        <h2 className="text-2xl font-bold md:text-3xl">Helpful next steps</h2>
+        <p className="text-brand-ink text-sm font-medium">Resources</p>
+        <h2 className="text-2xl md:text-3xl">Helpful next steps</h2>
         <p className="text-muted-foreground max-w-2xl text-sm md:text-base">
           Use these guides and supporting tools when you need help beyond the
           generator itself.
@@ -60,14 +58,14 @@ export function Resources() {
           <Link
             key={item.link}
             href={item.link as Route}
-            className="group bg-background hover:bg-muted/20 flex h-full flex-col justify-between rounded-[24px] border p-5 transition-colors"
+            className="group bg-background hover:bg-muted/20 flex h-full flex-col justify-between rounded-xl border p-6 transition-colors"
           >
             <div className="space-y-3">
-              <span className="text-muted-foreground inline-flex rounded-full border px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase">
+              <p className="text-muted-foreground text-xs font-medium">
                 {item.tag}
-              </span>
+              </p>
               <div className="space-y-2">
-                <h3 className="text-lg font-semibold">{item.title}</h3>
+                <h3 className="text-xl">{item.title}</h3>
                 <p className="text-muted-foreground text-sm leading-6">
                   {item.description}
                 </p>
@@ -76,7 +74,7 @@ export function Resources() {
 
             <div className="mt-6 flex items-center justify-between gap-4 border-t pt-4">
               <span className="text-sm font-medium">Open resource</span>
-              <ArrowRightIcon className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRightIcon className="text-muted-foreground group-hover:text-foreground size-4 transition-[color,transform] duration-150 ease-out group-hover:translate-x-0.5" />
             </div>
           </Link>
         ))}

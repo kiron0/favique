@@ -76,6 +76,8 @@ const DEFAULT_VALUES: LogoFormSchema = {
   logoRoundness: 15,
 }
 
+const FONT_WAIT_MS = 600
+
 const ogSteps = [
   "Configure the preview text and layout",
   "Adjust colors, typography, and roundness",
@@ -196,80 +198,90 @@ export function OgImageGenerator() {
       const { weight, style } = variant
       const cssFontFamily = toCssFontFamily(data.fontFamily)
 
-      const canvas = document.createElement("canvas")
+      const render = () => {
+        const canvas = document.createElement("canvas")
 
-      if (!canvas) return
-      const ctx = canvas.getContext("2d")
-      if (!ctx) return
+        if (!canvas) return
+        const ctx = canvas.getContext("2d")
+        if (!ctx) return
 
-      const width = 500
-      const height = 300
-      canvas.width = width * 2
-      canvas.height = height * 2
-      canvas.style.width = `${width}px`
-      canvas.style.height = `${height}px`
-      ctx.scale(2, 2)
+        const width = 500
+        const height = 300
+        canvas.width = width * 2
+        canvas.height = height * 2
+        canvas.style.width = `${width}px`
+        canvas.style.height = `${height}px`
+        ctx.scale(2, 2)
 
-      ctx.clearRect(0, 0, width, height)
-      ctx.fillStyle = data.bannerBackgroundColor
-      ctx.fillRect(0, 0, width, height)
+        ctx.clearRect(0, 0, width, height)
+        ctx.fillStyle = data.bannerBackgroundColor
+        ctx.fillRect(0, 0, width, height)
 
-      await loadFonts({ family: data.fontFamily, variant })
+        const paddingBetween = 20
+        const { fontSize, logoRadius } = calculateSizes(
+          ctx,
+          { bannerText: data.bannerText, fontFamily: cssFontFamily },
+          width,
+          height,
+          paddingBetween,
+          style,
+          weight
+        )
+
+        ctx.font = `${style} ${weight} ${fontSize}px ${cssFontFamily}`
+        const bannerTextWidth = ctx.measureText(data.bannerText).width
+
+        const logoWidth = logoRadius * 2
+        const totalContentWidth = logoWidth + paddingBetween + bannerTextWidth
+        const startX = (width - totalContentWidth) / 2
+        const centerY = height / 2
+
+        const logoX = startX + logoRadius
+        const cornerRadius = Math.min(data.logoRoundness, logoRadius)
+
+        drawRoundedRect(
+          ctx,
+          logoX - logoRadius,
+          centerY - logoRadius,
+          logoWidth,
+          logoWidth,
+          cornerRadius
+        )
+        ctx.fillStyle = data.logoBackgroundColor
+        ctx.fill()
+
+        ctx.fillStyle = data.logoColor
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.fillText(data.logoText, logoX, centerY)
+
+        const bannerTextX = logoX + logoRadius + paddingBetween
+        ctx.fillStyle = data.bannerColor
+        ctx.textAlign = "left"
+        ctx.fillText(data.bannerText, bannerTextX, centerY)
+
+        const exporter = new CanvasToSVG(canvas)
+        const svgData = exporter.toSVGWithFullScreen()
+
+        setFiles({
+          img: canvas.toDataURL("image/png"),
+          svg: svgData,
+        })
+      }
+
+      const fontReady = loadFonts({ family: data.fontFamily, variant })
+      const settledInTime = await Promise.race([
+        fontReady.then(() => true),
+        new Promise<boolean>((resolve) =>
+          setTimeout(() => resolve(false), FONT_WAIT_MS)
+        ),
+      ])
       if (updateId !== canvasUpdateId.current) return
+      render()
 
-      const paddingBetween = 20
-      const { fontSize, logoRadius } = calculateSizes(
-        ctx,
-        { bannerText: data.bannerText, fontFamily: cssFontFamily },
-        width,
-        height,
-        paddingBetween,
-        style,
-        weight
-      )
-
-      ctx.font = `${style} ${weight} ${fontSize}px ${cssFontFamily}`
-      const bannerTextWidth = ctx.measureText(data.bannerText).width
-
-      const logoWidth = logoRadius * 2
-      const totalContentWidth = logoWidth + paddingBetween + bannerTextWidth
-      const startX = (width - totalContentWidth) / 2
-      const centerY = height / 2
-
-      const logoX = startX + logoRadius
-      const cornerRadius = Math.min(data.logoRoundness, logoRadius)
-
-      drawRoundedRect(
-        ctx,
-        logoX - logoRadius,
-        centerY - logoRadius,
-        logoWidth,
-        logoWidth,
-        cornerRadius
-      )
-      ctx.fillStyle = data.logoBackgroundColor
-      ctx.fill()
-
-      ctx.fillStyle = data.logoColor
-      ctx.textAlign = "center"
-      ctx.textBaseline = "middle"
-      ctx.fillText(data.logoText, logoX, centerY)
-
-      const bannerTextX = logoX + logoRadius + paddingBetween
-      ctx.fillStyle = data.bannerColor
-      ctx.textAlign = "left"
-      ctx.fillText(data.bannerText, bannerTextX, centerY)
-
-      const exporter = new CanvasToSVG(canvas)
-      const svgData = exporter.toSVGWithFullScreen()
-
-      // A slower font load from an older change must not replace newer output.
-      if (updateId !== canvasUpdateId.current) return
-
-      setFiles({
-        img: canvas.toDataURL("image/png"),
-        svg: svgData,
-      })
+      if (settledInTime) return
+      const loaded = await fontReady
+      if (loaded && updateId === canvasUpdateId.current) render()
     }
 
     try {
@@ -372,7 +384,7 @@ export function OgImageGenerator() {
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
         label="Open Graph Image Generator"
-        title="Create a branded social preview image."
+        title="Create a branded social preview image"
         description="Customize text, colors, typography, and roundness. Export your Open Graph image as PNG and SVG."
         steps={[...ogSteps]}
       />
@@ -380,8 +392,8 @@ export function OgImageGenerator() {
         <div className="mx-4 flex-col space-y-8 xl:mx-0">
           <Card className="w-full border-none">
             <CardHeader>
-              <CardTitle className="text-xl font-bold md:text-2xl">
-                Open Graph Image Generator
+              <CardTitle className="text-xl md:text-2xl">
+                Open Graph image
               </CardTitle>
               <CardDescription className="text-sm">
                 Configure your social preview, then download it as PNG and SVG.
@@ -401,7 +413,7 @@ export function OgImageGenerator() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="flex justify-between gap-3">
-                              <span>Banner Text</span>
+                              <span>Banner text</span>
                               <span className="text-muted-foreground font-normal tabular-nums">
                                 {field.value.length}/{BANNER_TEXT_MAX_LENGTH}
                               </span>
@@ -423,7 +435,7 @@ export function OgImageGenerator() {
                         name="bannerColor"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Banner Color</FormLabel>
+                            <FormLabel>Banner color</FormLabel>
                             <FormControl>
                               <ColorPicker {...field} />
                             </FormControl>
@@ -436,7 +448,7 @@ export function OgImageGenerator() {
                         name="bannerBackgroundColor"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Banner Background Color</FormLabel>
+                            <FormLabel>Banner background color</FormLabel>
                             <FormControl>
                               <ColorPicker {...field} />
                             </FormControl>
@@ -450,7 +462,7 @@ export function OgImageGenerator() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel className="flex justify-between gap-3">
-                              <span>Logo Text</span>
+                              <span>Logo text</span>
                               <span className="text-muted-foreground font-normal tabular-nums">
                                 {field.value.length}/{LOGO_TEXT_MAX_LENGTH}
                               </span>
@@ -472,7 +484,7 @@ export function OgImageGenerator() {
                         name="logoColor"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Logo Color</FormLabel>
+                            <FormLabel>Logo color</FormLabel>
                             <FormControl>
                               <ColorPicker {...field} />
                             </FormControl>
@@ -485,7 +497,7 @@ export function OgImageGenerator() {
                         name="logoBackgroundColor"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Logo Background Color</FormLabel>
+                            <FormLabel>Logo background color</FormLabel>
                             <FormControl>
                               <ColorPicker {...field} />
                             </FormControl>
@@ -499,7 +511,7 @@ export function OgImageGenerator() {
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              Background Roundness: {field.value}px
+                              Background roundness: {field.value}px
                             </FormLabel>
                             <FormControl>
                               <Slider
@@ -521,7 +533,7 @@ export function OgImageGenerator() {
                         render={({ field }) => {
                           return (
                             <FormItem>
-                              <FormLabel>Font Family</FormLabel>
+                              <FormLabel>Font family</FormLabel>
                               <FormControl>
                                 <FontsSelection
                                   value={field.value}
@@ -540,7 +552,7 @@ export function OgImageGenerator() {
                         name="fontWeight"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Font Weight</FormLabel>
+                            <FormLabel>Font weight</FormLabel>
                             <Select
                               onValueChange={field.onChange}
                               defaultValue={field.value}

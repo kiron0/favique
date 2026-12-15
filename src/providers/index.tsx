@@ -44,7 +44,13 @@ export function Providers({
       <Analytics />
       <Footer />
       <Toaster />
-      <NextTopLoader showForHashAnchor={false} />
+      <NextTopLoader
+        color="#209cee"
+        height={2}
+        shadow={false}
+        showSpinner={false}
+        showForHashAnchor={false}
+      />
     </ThemeProvider>
   )
 }

@@ -146,9 +146,7 @@ function FooterColumn({
 }) {
   return (
     <div className="space-y-4">
-      <p className="text-xs font-semibold tracking-[0.16em] uppercase">
-        {title}
-      </p>
+      <p className="text-sm font-medium">{title}</p>
       <ul className="space-y-3 text-sm">{children}</ul>
     </div>
   )

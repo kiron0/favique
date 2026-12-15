@@ -15,14 +15,14 @@ export function PrivacyPolicy() {
     <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
       <Banner
         label="Privacy Policy"
-        title="Understand how privacy is handled on this site."
+        title="Understand how privacy is handled on this site"
         description="This privacy policy outlines how we handle your data and privacy when using our website."
         steps={[...steps]}
       />
       <div className="mx-auto w-full max-w-7xl space-y-20">
         <div className="mx-4 flex-col space-y-12 xl:mx-0">
           <div className="w-full max-w-4xl space-y-4 md:space-y-6">
-            <h2 className="text-xl font-bold md:text-2xl">Summary</h2>
+            <h2 className="text-xl md:text-2xl">Summary</h2>
             <ul className="list-disc space-y-2 pl-6">
               <li>We do not collect any personal information.</li>
               <li>
@@ -35,16 +35,14 @@ export function PrivacyPolicy() {
               </li>
               <li>We use 3rd party services which display ads.</li>
             </ul>
-            <h2 className="text-xl font-bold md:text-2xl">
-              3rd Party Services
-            </h2>
+            <h2 className="text-xl md:text-2xl">3rd Party Services</h2>
             <ul className="list-disc space-y-2 pl-6">
               <li>Vercel (hosting and Vercel Web Analytics)</li>
               <li>Google AdSense (advertising)</li>
               <li>Google Fonts (font files for the text and OG tools)</li>
               <li>jsDelivr (Twemoji graphics for the emoji tool)</li>
             </ul>
-            <h2 className="text-xl font-bold md:text-2xl">Website Visitors</h2>
+            <h2 className="text-xl md:text-2xl">Website Visitors</h2>
             <p>
               Like most website operators, {siteConfig.capitalizeName} collects
               non-personally-identifying information of the sort that web
@@ -58,9 +56,7 @@ export function PrivacyPolicy() {
               aggregate, e.g., by publishing a report on trends in the usage of
               its website.
             </p>
-            <h2 className="text-xl font-bold md:text-2xl">
-              Aggregated Statistics
-            </h2>
+            <h2 className="text-xl md:text-2xl">Aggregated Statistics</h2>
             <p>
               {siteConfig.capitalizeName} may collect statistics about the
               behavior of visitors to its website. For instance,{" "}
@@ -69,7 +65,7 @@ export function PrivacyPolicy() {
               it to others. However, {siteConfig.capitalizeName} does not
               disclose personally-identifying information.
             </p>
-            <h2 className="text-xl font-bold md:text-2xl">Cookies</h2>
+            <h2 className="text-xl md:text-2xl">Cookies</h2>
             <p>
               A cookie is a string of information that a website stores on a
               visitor&apos;s computer, and that the visitor&apos;s browser
@@ -81,7 +77,7 @@ export function PrivacyPolicy() {
               {siteConfig.capitalizeName}, with the drawback that some ads or
               features may not work properly.
             </p>
-            <h2 className="text-xl font-bold md:text-2xl">Ads</h2>
+            <h2 className="text-xl md:text-2xl">Ads</h2>
             <p>
               Ads appearing on any of our websites may be delivered to users by
               advertising partners, who may set cookies. These cookies allow the
@@ -93,9 +89,7 @@ export function PrivacyPolicy() {
               covers the use of cookies by {siteConfig.capitalizeName} and does
               not cover the use of cookies by any advertisers.
             </p>
-            <h2 className="text-xl font-bold md:text-2xl">
-              Privacy Policy Changes
-            </h2>
+            <h2 className="text-xl md:text-2xl">Privacy Policy Changes</h2>
             <p>
               Although most changes are likely to be minor,{" "}
               {siteConfig.capitalizeName} may change its Privacy Policy from

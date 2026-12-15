@@ -38,6 +38,7 @@ const DEFAULT_VALUES: TextIconFormSchema = {
 }
 
 const BUNDLE_SIZE = 512
+const FONT_WAIT_MS = 600
 
 export const faviconDownloadOptions = [
   ...sizes.map(({ name }) => ({ value: name, label: name })),
@@ -222,10 +223,7 @@ export function useFaviconGenerator(
 
     const variant = parseFontVariant(data.fontWeight)
 
-    try {
-      await loadFonts({ family: data.fontFamily, variant })
-      if (updateId !== canvasUpdateId.current) return
-
+    const render = () => {
       const payload: TextIconGeneratorOptions = {
         ...data,
         fontFamily: toCssFontFamily(data.fontFamily),
@@ -237,6 +235,22 @@ export function useFaviconGenerator(
 
       const textIcon = new TextIconGenerator(canvas).generate(payload)
       setImg(textIcon.toDataURL())
+    }
+
+    try {
+      const fontReady = loadFonts({ family: data.fontFamily, variant })
+      const settledInTime = await Promise.race([
+        fontReady.then(() => true),
+        new Promise<boolean>((resolve) =>
+          setTimeout(() => resolve(false), FONT_WAIT_MS)
+        ),
+      ])
+      if (updateId !== canvasUpdateId.current) return
+      render()
+
+      if (settledInTime) return
+      const loaded = await fontReady
+      if (loaded && updateId === canvasUpdateId.current) render()
     } catch (error) {
       if (updateId !== canvasUpdateId.current) return
       console.error("Error rendering favicon preview:", error)

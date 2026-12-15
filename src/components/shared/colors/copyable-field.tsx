@@ -22,10 +22,8 @@ export function CopyableField({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <p className="text-muted-foreground text-xs font-medium tracking-[0.18em] uppercase">
-            {label}
-          </p>
-          <p className="text-foreground text-sm">Ready for copy</p>
+          <p className="text-sm font-medium">{label}</p>
+          <p className="text-muted-foreground text-xs">Ready to copy</p>
         </div>
         {value && (
           <div className="shrink-0">

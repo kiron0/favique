@@ -71,7 +71,7 @@ export default function Page() {
       <div className="space-y-4 pb-2 md:space-y-6 lg:space-y-8">
         <Banner
           label="Tutorials"
-          title="Install a favicon using ICO format."
+          title="Install a favicon using ICO format"
           description="Follow the steps for adding a traditional `.ico` favicon to your website correctly."
           steps={[
             "Upload the generated favicon files",
