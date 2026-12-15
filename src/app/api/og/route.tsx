@@ -2,12 +2,30 @@ import { ImageResponse } from "next/og"
 
 export const runtime = "nodejs"
 
+function readParam(
+  searchParams: URLSearchParams,
+  name: string,
+  fallback: string,
+  maxLength: number
+) {
+  const value = (searchParams.get(name) ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+  return Array.from(value || fallback)
+    .slice(0, maxLength)
+    .join("")
+}
+
 export function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const title = (searchParams.get("title") || "Favique").slice(0, 100)
-  const description = (
-    searchParams.get("description") || "Create polished favicon assets."
-  ).slice(0, 180)
+  const title = readParam(searchParams, "title", "Favique", 100)
+  const description = readParam(
+    searchParams,
+    "description",
+    "Create polished favicon assets.",
+    180
+  )
 
   return new ImageResponse(
     <div
@@ -74,6 +92,13 @@ export function GET(request: Request) {
         </div>
       </div>
     </div>,
-    { height: 630, width: 1200 }
+    {
+      height: 630,
+      width: 1200,
+      headers: {
+        "Cache-Control":
+          "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400",
+      },
+    }
   )
 }

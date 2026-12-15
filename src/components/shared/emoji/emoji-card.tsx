@@ -10,7 +10,7 @@ interface EmojiCardProps {
 }
 
 export function EmojiCard({ emoji }: EmojiCardProps) {
-  const src = useDefaultEmoji(emoji)
+  const { src, onError } = useDefaultEmoji(emoji)
 
   return (
     <div
@@ -19,9 +19,11 @@ export function EmojiCard({ emoji }: EmojiCardProps) {
     >
       <CustomImage
         src={src}
-        height={512}
-        width={512}
+        onError={onError}
+        height={72}
+        width={72}
         alt=""
+        unoptimized
         className="h-auto w-10 rounded-md"
       />
     </div>

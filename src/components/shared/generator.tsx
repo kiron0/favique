@@ -64,9 +64,11 @@ export function Generator() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (canvasRef.current) {
-      generateFaviconPack(canvasRef.current)
-    }
+    generateFaviconPack(
+      canvasRef.current,
+      wantToAddSiteName ? manifest : undefined,
+      selectedDownloads
+    )
   }
 
   return (
@@ -225,11 +227,8 @@ export function Generator() {
                               </FormControl>
                               <SelectContent>
                                 {fontVariants.map((variant) => (
-                                  <SelectItem
-                                    key={variant.name}
-                                    value={variant.name}
-                                  >
-                                    {variant.name}
+                                  <SelectItem key={variant} value={variant}>
+                                    {variant}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
@@ -270,12 +269,13 @@ export function Generator() {
                                 id="site-name"
                                 type="text"
                                 placeholder="Enter your site name"
+                                maxLength={100}
                                 value={manifest.name}
                                 onChange={(e) =>
-                                  setManifest({
-                                    ...manifest,
+                                  setManifest((current) => ({
+                                    ...current,
                                     name: e.target.value,
-                                  })
+                                  }))
                                 }
                               />
                             </div>
@@ -287,12 +287,13 @@ export function Generator() {
                                 id="site-short-name"
                                 type="text"
                                 placeholder="Enter your site short name"
+                                maxLength={30}
                                 value={manifest.short_name}
                                 onChange={(e) =>
-                                  setManifest({
-                                    ...manifest,
+                                  setManifest((current) => ({
+                                    ...current,
                                     short_name: e.target.value,
-                                  })
+                                  }))
                                 }
                               />
                             </div>

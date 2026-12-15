@@ -20,18 +20,22 @@ interface EmojiFaviconProps {
 }
 
 export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
-  const src = useDefaultEmoji(emoji)
-  const [isImageValid, setIsImageValid] = React.useState(false)
+  const { src, onError } = useDefaultEmoji(emoji)
+  const [isImageValid, setIsImageValid] = React.useState<boolean | null>(null)
 
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
 
-  const { generateBundle } = useFaviconGenerator(canvasRef)
+  const { generateBundle } = useFaviconGenerator(canvasRef, {
+    preview: false,
+  })
   const [isLoading, setIsLoading] = React.useState(false)
   const [selectedDownloads, setSelectedDownloads] = React.useState<string[]>(
     defaultFaviconDownloads
   )
 
   const handleGenerate = async () => {
+    if (isLoading) return
+
     if (!emoji) {
       return notifyError({
         title: "No emoji selected",
@@ -39,20 +43,20 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
       })
     }
 
-    const imageUrl = getEmojiUrl(emoji)
-    const img = await imgToFile(imageUrl)
-
-    if (!img) {
-      return notifyError({
-        title: "Image Load Failed",
-        description:
-          "The selected image is invalid and has been replaced with a default fallback. Please try a different one.",
-      })
-    }
-
     setIsLoading(true)
 
     try {
+      const img = await imgToFile(getEmojiUrl(emoji))
+
+      if (!img) {
+        notifyError({
+          title: "Image Load Failed",
+          description:
+            "The selected emoji could not be downloaded. Please try a different one.",
+        })
+        return
+      }
+
       await generateBundle({
         canvas: canvasRef.current,
         image: img,
@@ -70,12 +74,13 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
   }
 
   React.useEffect(() => {
-    const validateImage = async () => {
-      const imageUrl = getEmojiUrl(emoji, "png")
-      const img = await imgToFile(imageUrl)
-      setIsImageValid(!!img)
+    let cancelled = false
+    imgToFile(getEmojiUrl(emoji, "png")).then((img) => {
+      if (!cancelled) setIsImageValid(!!img)
+    })
+    return () => {
+      cancelled = true
     }
-    validateImage()
   }, [emoji])
 
   return (
@@ -83,27 +88,33 @@ export function EmojiFavicon({ emoji }: EmojiFaviconProps) {
       <div className="flex w-full items-center justify-center gap-5 py-5">
         <CustomImage
           src={src}
-          width={512}
-          height={512}
+          onError={onError}
+          width={72}
+          height={72}
           alt=""
+          unoptimized
           className="h-auto w-20 rounded-md"
         />
         <CustomImage
           src={src}
-          width={512}
-          height={512}
+          onError={onError}
+          width={72}
+          height={72}
           alt=""
+          unoptimized
           className="h-auto w-16 rounded-md"
         />
         <CustomImage
           src={src}
-          width={512}
-          height={512}
+          onError={onError}
+          width={72}
+          height={72}
           alt=""
+          unoptimized
           className="h-auto w-10 rounded-md"
         />
       </div>
-      {!isImageValid && (
+      {isImageValid === false && (
         <div className="text-destructive text-center text-sm text-balance">
           The selected emoji is invalid or not found and has been replaced with
           a default fallback. Please try a different one. Thank you for your

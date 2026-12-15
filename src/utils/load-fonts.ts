@@ -1,20 +1,41 @@
+import { FontVariant } from "@/lib/fonts"
+
 interface FontLoaderOptions {
-  families: string[]
+  family: string
+  variant?: FontVariant
   timeout?: number
 }
 
-export async function loadFonts(options: FontLoaderOptions): Promise<boolean> {
-  const WebFont = (await import("webfontloader")).default
+const loadedFonts = new Map<string, Promise<boolean>>()
 
-  return new Promise<boolean>((resolve) => {
-    WebFont.load({
-      google: { families: options.families },
-      active: () => resolve(true),
-      inactive: () => {
-        console.error(`Font loading failed for: ${options.families.join(", ")}`)
-        resolve(false)
-      },
-      timeout: options.timeout || 500,
-    })
+export function loadFonts({
+  family,
+  variant = { weight: "400", style: "normal" },
+  timeout = 5000,
+}: FontLoaderOptions): Promise<boolean> {
+  const descriptor = `${family}:${variant.weight}${variant.style === "italic" ? "italic" : ""}`
+
+  const cached = loadedFonts.get(descriptor)
+  if (cached) return cached
+
+  const request = import("webfontloader").then(
+    ({ default: WebFont }) =>
+      new Promise<boolean>((resolve) => {
+        WebFont.load({
+          google: { families: [descriptor] },
+          classes: false,
+          events: true,
+          active: () => resolve(true),
+          inactive: () => resolve(false),
+          timeout,
+        })
+      })
+  )
+
+  loadedFonts.set(descriptor, request)
+  request.then((loaded) => {
+    if (!loaded) loadedFonts.delete(descriptor)
   })
+
+  return request
 }

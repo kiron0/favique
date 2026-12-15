@@ -34,7 +34,11 @@ export function Providers({
       disableTransitionOnChange
     >
       <Navbar />
-      <main className="flex min-h-svh w-full flex-col overflow-auto">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex min-h-svh w-full flex-col overflow-auto outline-none"
+      >
         {children}
       </main>
       <Analytics />

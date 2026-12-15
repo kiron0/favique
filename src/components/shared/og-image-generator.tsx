@@ -12,6 +12,13 @@ import { useForm, UseFormReturn, useWatch } from "react-hook-form"
 import { useDebouncedCallback } from "use-debounce"
 
 import {
+  FONTS,
+  getFontSpecimenUrl,
+  getFontVariants,
+  parseFontVariant,
+  toCssFontFamily,
+} from "@/lib/fonts"
+import {
   BANNER_TEXT_MAX_LENGTH,
   LOGO_TEXT_MAX_LENGTH,
   LogoFormSchema,
@@ -49,8 +56,6 @@ import { CustomImage } from "@/components/custom-image"
 import { DownloadSplitButton } from "@/components/download-split-button"
 import { FontsSelection } from "@/components/fonts-selection"
 import { notifyError } from "@/components/toast"
-
-import Fonts from "../../../public/fonts.json"
 
 const generateRandomColor = (useWhiteBias = true): string => {
   if (useWhiteBias && Math.random() < 0.8) return "#FFFFFF"
@@ -111,16 +116,15 @@ export function OgImageGenerator() {
   })
 
   const fontVariants = React.useMemo(
-    () =>
-      Fonts.find((font) => font.family === selectedFontFamily)?.variants || [],
+    () => getFontVariants(selectedFontFamily),
     [selectedFontFamily]
   )
 
   const generateRandomLogo = React.useCallback(() => {
-    if (!Fonts.length) return DEFAULT_VALUES
+    if (!FONTS.length) return DEFAULT_VALUES
 
     const randomFontFamily =
-      Fonts[Math.floor(Math.random() * Fonts.length)].family
+      FONTS[Math.floor(Math.random() * FONTS.length)].family
 
     return {
       ...DEFAULT_VALUES,
@@ -131,13 +135,12 @@ export function OgImageGenerator() {
       logoRoundness: Math.floor(Math.random() * 101),
       fontFamily: randomFontFamily || DEFAULT_VALUES.fontFamily,
       fontWeight:
-        Fonts.find((font) => font.family === randomFontFamily)?.variants[0]
-          ?.name || DEFAULT_VALUES.fontWeight,
+        getFontVariants(randomFontFamily)[0] || DEFAULT_VALUES.fontWeight,
     }
   }, [])
 
   const onSubmit = async (data: LogoFormSchema) => {
-    const { fontWeight } = data
+    const { fontFamily, fontWeight } = data
 
     if (!files.img || !files.svg) {
       return notifyError({
@@ -150,16 +153,7 @@ export function OgImageGenerator() {
       setLoading(true)
       const zip = new JSZip()
 
-      const selectedFontWeight = fontVariants.find((v) => v.name === fontWeight)
-
-      const fontInfo = Fonts.find((font) => font.family === selectedFontFamily)
-      const fontAuthor = "Unknown"
-      const fontSource =
-        fontInfo?.variants?.find((v) => v.name === selectedFontWeight?.name)
-          ?.url || "Unknown"
-      const fontLicense = "Unknown"
-      const fontTitle = fontInfo?.family || "Unknown"
-      const readmeText = `# Open Graph Image Pack\n\nGenerated using Favique.\n\n## Font\n\nFont Title: ${fontTitle}\nFont Author: ${fontAuthor}\nFont Source: ${fontSource}\nFont License: ${fontLicense}\n`
+      const readmeText = `# Open Graph Image Pack\n\nGenerated using Favique.\n\n## Font\n\nFont Title: ${fontFamily}\nFont Weight: ${fontWeight}\nFont Source: ${getFontSpecimenUrl(fontFamily)}\nFont License: See the font source page\n`
       if (selectedDownloads.includes("README.txt")) {
         zip.file("README.txt", readmeText)
       }
@@ -196,14 +190,11 @@ export function OgImageGenerator() {
     const performUpdate = async () => {
       const data = form.getValues()
 
-      const currentFont = Fonts.find((font) => font.family === data.fontFamily)
-      const selectedFont = currentFont?.variants.find(
-        (v) => v.name === data.fontWeight
-      )
+      if (!getFontVariants(data.fontFamily).includes(data.fontWeight)) return
 
-      if (!selectedFont) return
-
-      const [, weight, style] = selectedFont.name.split(" ")
+      const variant = parseFontVariant(data.fontWeight)
+      const { weight, style } = variant
+      const cssFontFamily = toCssFontFamily(data.fontFamily)
 
       const canvas = document.createElement("canvas")
 
@@ -223,14 +214,13 @@ export function OgImageGenerator() {
       ctx.fillStyle = data.bannerBackgroundColor
       ctx.fillRect(0, 0, width, height)
 
-      await loadFonts({
-        families: [data.fontFamily],
-      })
+      await loadFonts({ family: data.fontFamily, variant })
+      if (updateId !== canvasUpdateId.current) return
 
       const paddingBetween = 20
       const { fontSize, logoRadius } = calculateSizes(
         ctx,
-        data,
+        { bannerText: data.bannerText, fontFamily: cssFontFamily },
         width,
         height,
         paddingBetween,
@@ -238,7 +228,7 @@ export function OgImageGenerator() {
         weight
       )
 
-      ctx.font = `${style} ${weight} ${fontSize}px ${data.fontFamily}`
+      ctx.font = `${style} ${weight} ${fontSize}px ${cssFontFamily}`
       const bannerTextWidth = ctx.measureText(data.bannerText).width
 
       const logoWidth = logoRadius * 2
@@ -282,10 +272,27 @@ export function OgImageGenerator() {
       })
     }
 
-    await performUpdate()
+    try {
+      await performUpdate()
+    } catch (error) {
+      console.error("Open Graph preview rendering failed", error)
+    }
   }, [form])
 
   const debouncedUpdateCanvas = useDebouncedCallback(updateCanvas, 150)
+
+  React.useEffect(
+    () => () => debouncedUpdateCanvas.cancel(),
+    [debouncedUpdateCanvas]
+  )
+
+  const svgPreviewSrc = React.useMemo(
+    () =>
+      files.svg
+        ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(files.svg)}`
+        : null,
+    [files.svg]
+  )
 
   const handleRandomize = React.useCallback(async () => {
     if (randomizing) return
@@ -325,15 +332,13 @@ export function OgImageGenerator() {
     const currentFontFamily = form.getValues("fontFamily")
     const currentFontWeight = form.getValues("fontWeight")
 
-    const fontInfo = Fonts.find((font) => font.family === currentFontFamily)
-    const availableVariants = fontInfo?.variants || []
+    const availableVariants = getFontVariants(currentFontFamily)
 
-    const isCurrentWeightAvailable = availableVariants.some(
-      (variant) => variant.name === currentFontWeight
-    )
-
-    if (!isCurrentWeightAvailable && availableVariants.length > 0) {
-      form.setValue("fontWeight", availableVariants[0].name, {
+    if (
+      !availableVariants.includes(currentFontWeight) &&
+      availableVariants.length > 0
+    ) {
+      form.setValue("fontWeight", availableVariants[0], {
         shouldDirty: true,
         shouldTouch: true,
         shouldValidate: true,
@@ -549,11 +554,8 @@ export function OgImageGenerator() {
                               </FormControl>
                               <SelectContent>
                                 {fontVariants.map((variant) => (
-                                  <SelectItem
-                                    key={variant.name}
-                                    value={variant.name}
-                                  >
-                                    {variant.name}
+                                  <SelectItem key={variant} value={variant}>
+                                    {variant}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
@@ -566,9 +568,9 @@ export function OgImageGenerator() {
                   </ScrollArea>
                   <div className="order-1 col-span-1 space-y-4 lg:order-2 lg:col-span-2 lg:flex lg:min-h-0 lg:flex-col lg:overflow-y-auto">
                     <div className="flex w-full items-center justify-center overflow-hidden rounded-md border lg:min-h-0 lg:flex-1">
-                      {files.svg ? (
+                      {svgPreviewSrc ? (
                         <CustomImage
-                          src={`data:image/svg+xml;base64,${btoa(files.svg)}`}
+                          src={svgPreviewSrc}
                           alt="Generated Open Graph image"
                           className="h-full w-full object-contain"
                           width={1000}

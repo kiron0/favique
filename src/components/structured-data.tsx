@@ -1,5 +1,7 @@
 import { siteConfig } from "@/config"
 
+import { serializeJsonLd } from "@/lib/json-ld"
+
 export function StructuredData() {
   const websiteSchema = {
     "@context": "https://schema.org",
@@ -7,14 +9,6 @@ export function StructuredData() {
     name: siteConfig.name,
     description: siteConfig.description,
     url: siteConfig.baseUrl,
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${siteConfig.baseUrl}/search?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
-    },
   }
 
   const organizationSchema = {
@@ -59,16 +53,18 @@ export function StructuredData() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteSchema) }}
       />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(softwareApplicationSchema),
+          __html: serializeJsonLd(organizationSchema),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(softwareApplicationSchema),
         }}
       />
     </>

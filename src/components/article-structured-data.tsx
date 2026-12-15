@@ -1,5 +1,7 @@
 import { siteConfig } from "@/config"
 
+import { serializeJsonLd } from "@/lib/json-ld"
+
 interface ArticleStructuredDataProps {
   title: string
   description: string
@@ -53,7 +55,7 @@ export function ArticleStructuredData({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
     />
   )
 }

@@ -3,6 +3,7 @@
 import * as React from "react"
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
 
+import { FONTS } from "@/lib/fonts"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -12,14 +13,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 
-import ALL_FONTS from "../../public/fonts.json"
-
 interface FontsSelectionProps {
   value: string
   onValueChange: (value: string) => void
 }
 
-const FONT_OPTIONS = ALL_FONTS.map((font) => ({
+const FONT_OPTIONS = FONTS.map((font) => ({
   family: font.family,
   searchValue: font.family.toLowerCase(),
 }))

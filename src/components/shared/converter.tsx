@@ -77,7 +77,9 @@ function getFileTypeLabel(file: File | null) {
 
 export function Converter() {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
-  const { generateBundle } = useFaviconGenerator(canvasRef)
+  const { generateBundle } = useFaviconGenerator(canvasRef, {
+    preview: false,
+  })
   const [selectedDownloads, setSelectedDownloads] = React.useState<string[]>(
     defaultFaviconDownloads
   )
@@ -96,6 +98,8 @@ export function Converter() {
     },
   })
 
+  const latestPreview = React.useRef<string | null>(null)
+
   const updateState = React.useCallback((newState: Partial<ConverterState>) => {
     setState((prevState) => ({ ...prevState, ...newState }))
   }, [])
@@ -104,6 +108,7 @@ export function Converter() {
     state
 
   const resetSelection = React.useCallback(() => {
+    latestPreview.current = null
     if (preview) {
       URL.revokeObjectURL(preview)
     }
@@ -163,11 +168,19 @@ export function Converter() {
 
       const objectUrl = URL.createObjectURL(nextFile)
       const image = new Image()
-      image.onload = () =>
+      latestPreview.current = objectUrl
+      image.onload = () => {
+        if (latestPreview.current !== objectUrl) return
         updateState({
-          dimensions: `${image.naturalWidth} × ${image.naturalHeight} px`,
+          dimensions:
+            image.naturalWidth && image.naturalHeight
+              ? `${image.naturalWidth} × ${image.naturalHeight} px`
+              : "Scalable",
         })
+      }
       image.onerror = () => {
+        if (latestPreview.current !== objectUrl) return
+        latestPreview.current = null
         URL.revokeObjectURL(objectUrl)
         updateState({ file: null, preview: null, dimensions: null })
         notifyError({
@@ -180,6 +193,7 @@ export function Converter() {
       updateState({
         file: nextFile,
         preview: objectUrl,
+        dimensions: null,
         dragActive: false,
         status: "",
       })
@@ -210,6 +224,7 @@ export function Converter() {
   }
 
   const handleGenerate = async () => {
+    if (loading) return
     if (!file) {
       return notifyError({
         title: "No file selected",
@@ -409,6 +424,7 @@ export function Converter() {
                         id="site-name"
                         type="text"
                         placeholder="Enter your site name"
+                        maxLength={100}
                         value={siteConfig.name}
                         onChange={(e) =>
                           updateState({
@@ -426,6 +442,7 @@ export function Converter() {
                         id="site-short-name"
                         type="text"
                         placeholder="Enter your site short name"
+                        maxLength={30}
                         value={siteConfig.short_name}
                         onChange={(e) =>
                           updateState({

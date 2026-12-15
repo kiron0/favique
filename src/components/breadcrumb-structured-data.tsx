@@ -1,3 +1,5 @@
+import { serializeJsonLd } from "@/lib/json-ld"
+
 interface BreadcrumbItem {
   name: string
   url: string
@@ -24,7 +26,7 @@ export function BreadcrumbStructuredData({
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
     />
   )
 }

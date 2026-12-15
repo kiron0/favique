@@ -9,7 +9,22 @@ export function useCopyToClipboard(
   const [isCopied, setIsCopied] = React.useState(false)
   const timeoutRef = React.useRef<NodeJS.Timeout | null>(null)
 
+  React.useEffect(
+    () => () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+    },
+    []
+  )
+
   const handleCopy = React.useCallback(() => {
+    if (!navigator.clipboard?.writeText) {
+      notifyError({
+        description: "Clipboard is not available in this browser.",
+        duration: 2000,
+      })
+      return
+    }
+
     navigator.clipboard
       .writeText(text)
       .then(() => {
