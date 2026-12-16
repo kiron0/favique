@@ -20,7 +20,7 @@
     "cmdk": "1.1.1",
     "culori": "^4.0.2",
     "emojibase-data": "^18.0.0",
-    "favium": "^0.2.0",
+    "favium": "^0.4.0",
     "file-saver": "^2.0.5",
     "jszip": "^3.10.2",
     "lucide-react": "^1.92.0",
